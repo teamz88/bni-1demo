@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BNI Massachusetts Hub</title>
+<style>
+  :root {
+    --rail-bg: #12100f;
+    --rail-fg: #ece6df;
+    --rail-muted: #9c928a;
+    --rail-line: #2a2522;
+    --rail-hover: #1f1b19;
+    --accent: #BA8055;
+    --rail-w: 148px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--rail-bg); color: var(--rail-fg); font-family: "Trebuchet MS", -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; overflow: hidden; height: 100dvh; overscroll-behavior: none; }
+
+  .rail { flex: 0 0 var(--rail-w); display: flex; flex-direction: column; border-right: 1px solid var(--rail-line); padding: 10px 6px; gap: 2px; transition: flex-basis .2s ease; }
+  .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px 8px; }
+  .rail-title { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--rail-muted); white-space: nowrap; overflow: hidden; }
+  .rail-toggle { background: none; border: 0; color: var(--rail-muted); cursor: pointer; padding: 3px; border-radius: 6px; display: grid; place-items: center; }
+  .rail-toggle:hover { color: var(--rail-fg); background: var(--rail-hover); }
+
+  .nav-link { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; color: var(--rail-fg); text-decoration: none; font-size: .8rem; white-space: nowrap; border-left: 2px solid transparent; }
+  .nav-link:hover { background: var(--rail-hover); }
+  .nav-link[aria-current="page"] { background: var(--rail-hover); border-left-color: var(--accent); color: #fff; font-weight: 700; }
+  .nav-link svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
+  .nav-sub { display: none; }
+
+  .rail-foot { margin-top: auto; padding: 4px; font-size: .62rem; color: var(--rail-muted); white-space: nowrap; overflow: hidden; }
+
+  body.collapsed .rail { flex-basis: 44px; }
+  body.collapsed .rail-title, body.collapsed .nav-text, body.collapsed .rail-foot { display: none; }
+  body.collapsed .rail-head { justify-content: center; padding-inline: 0; }
+  body.collapsed .nav-link { justify-content: center; padding-inline: 0; }
+
+  .stage { flex: 1 1 auto; position: relative; min-width: 0; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #faf9f5; }
+  /* Inactive views stay laid out at full size (never display:none). A 0x0 hidden iframe
+     breaks the Brain's WebGL camera and canvas, which is what froze it grey on tab switches. */
+  .stage iframe.off { visibility: hidden; pointer-events: none; z-index: 0; }
+  .stage iframe:not(.off) { z-index: 1; }
+
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    .rail { flex: none; flex-direction: row; align-items: center; padding: 4px 8px; gap: 4px; border-right: 0; border-bottom: 1px solid var(--rail-line); overflow-x: auto; }
+    .rail-head, .rail-foot { display: none; }
+    .nav-link { padding: 5px 10px; border-left: 0; border-bottom: 2px solid transparent; border-radius: 8px; font-size: .8rem; }
+    .nav-link[aria-current="page"] { border-bottom-color: var(--accent); }
+    .nav-sub { display: none; }
+    body.collapsed .rail { flex-basis: auto; }
+    body.collapsed .nav-text { display: inline; }
+  }
+</style>
+</head>
+<body>
+  <nav class="rail" aria-label="BNI pages">
+    <div class="rail-head">
+      <span class="rail-title">BNI Massachusetts</span>
+      <button class="rail-toggle" id="rail-toggle" type="button" aria-label="Collapse menu" aria-expanded="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <a class="nav-link" href="#brain" data-view="brain" title="BNI Brain">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6.2 7.1 9.6 10.4M17.8 7.1l-3.4 3.3M6.2 16.9l3.4-3.3M17.8 16.9l-3.4-3.3"/></svg>
+      <span class="nav-text">BNI Brain<span class="nav-sub">Network map of members</span></span>
+    </a>
+    <a class="nav-link" href="#member-qa" data-view="member-qa" title="BNI Member Q&amp;A">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 16.5h.01"/></svg>
+      <span class="nav-text">BNI Member Q&amp;A<span class="nav-sub">Chapter Pulse 2026-27</span></span>
+    </a>
+    <a class="nav-link" href="#ai-prompts" data-view="ai-prompts" title="AI Prompts">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>
+      <span class="nav-text">AI Prompts<span class="nav-sub">8 prompts and 7 agents</span></span>
+    </a>
+    <div class="rail-foot">Built by Omadli Group</div>
+  </nav>
+
+  <main class="stage" id="stage"></main>
+
+<script>
+(function () {
+  // Each view loads once, on first visit, and stays mounted so switching back keeps its state.
+  const VIEWS = {
+    'brain': { src: 'bni-brain/', title: 'BNI Brain' },
+    'member-qa': { src: 'member-qa/', title: 'BNI Member Q&A' },
+    'ai-prompts': { src: 'ai-prompts/', title: 'AI Prompts' }
+  };
+  // Member Q&A is internal only: all three tabs show on bni1.omadligai.com; the public
+  // bni.omadligai.com shows Brain + AI Prompts (middleware.js also blocks the page itself there).
+  const PRIVATE_HOSTS = ['bni1.omadligai.com', 'localhost', '127.0.0.1'];
+  if (!PRIVATE_HOSTS.includes(location.hostname.toLowerCase())) {
+    delete VIEWS['member-qa'];
+    document.querySelectorAll('.nav-link[data-view="member-qa"]').forEach(a => a.remove());
+  }
+  const DEFAULT_VIEW = 'brain';
+  const stage = document.getElementById('stage');
+  const frames = {};
+  let current = null;
+
+  // Tell a view whether it is on screen so the 3D map can pause its render loop while hidden.
+  function notify(f, visible) {
+    try { f.contentWindow.postMessage({ type: 'bni-visibility', visible }, location.origin); } catch (e) {}
+  }
+
+  function show(view) {
+    if (!VIEWS[view]) view = DEFAULT_VIEW;
+    if (view === current) return;
+    current = view;
+    if (!frames[view]) {
+      const f = document.createElement('iframe');
+      f.src = VIEWS[view].src;
+      f.title = VIEWS[view].title;
+      f.setAttribute('allow', 'fullscreen');
+      // A view can finish loading after the user already moved on; sync it once it is ready.
+      f.addEventListener('load', () => notify(f, frames[current] === f));
+      stage.append(f);
+      frames[view] = f;
+    }
+    Object.entries(frames).forEach(([k, f]) => {
+      const on = k === view;
+      f.classList.toggle('off', !on);
+      f.toggleAttribute('inert', !on);
+      f.setAttribute('aria-hidden', String(!on));
+      notify(f, on);
+    });
+    document.querySelectorAll('.nav-link').forEach(a => {
+      if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    document.title = VIEWS[view].title + ' | BNI Massachusetts';
+  }
+
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  const toggle = document.getElementById('rail-toggle');
+  function setCollapsed(on) {
+    document.body.classList.toggle('collapsed', on);
+    toggle.setAttribute('aria-expanded', String(!on));
+    toggle.setAttribute('aria-label', on ? 'Expand menu' : 'Collapse menu');
+  }
+  try { setCollapsed(localStorage.getItem('bni-rail-collapsed') === '1'); } catch (e) {}
+  toggle.addEventListener('click', () => {
+    const on = !document.body.classList.contains('collapsed');
+    setCollapsed(on);
+    try { localStorage.setItem('bni-rail-collapsed', on ? '1' : '0'); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

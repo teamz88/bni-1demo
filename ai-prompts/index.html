@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Prompts and Agents | Omadli Group</title>
+<style>
+  :root {
+    --caramel: #BA8055;
+    --cocoa: #9A6540;
+    --ink: #1A1614;
+    --body: #4A403A;
+    --muted: #8A7D74;
+    --line: #E8E3DF;
+    --bg: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Trebuchet MS", -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 32px; }
+
+  .kicker { font-size: 12px; font-weight: bold; letter-spacing: .16em; text-transform: uppercase; color: var(--caramel); }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; text-transform: uppercase; margin-top: 8px; }
+  h1 span { color: var(--caramel); }
+  .rule { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; }
+  .rule::before { content: ""; width: 28px; height: 2px; background: var(--caramel); flex: none; }
+  .lead { color: var(--body); font-size: 16.5px; line-height: 1.6; margin-top: 14px; }
+
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .tools a { font-size: 14px; font-weight: bold; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; }
+  .tools a:hover { border-color: var(--caramel); color: var(--cocoa); }
+  .jump { margin-top: 16px; font-size: 14px; font-weight: bold; }
+  .jump a { color: var(--cocoa); }
+
+  h2 { font-size: 20px; text-transform: uppercase; letter-spacing: .05em; margin: 48px 0 6px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .sub { color: var(--body); font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 16px; margin-top: 14px; }
+  .card.money { border-color: var(--caramel); }
+  .head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .num { font-size: 36px; font-weight: bold; line-height: .9; color: transparent; -webkit-text-stroke: 1.3px var(--caramel); min-width: 44px; }
+  .lesson { font-size: 11px; font-weight: bold; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .title { font-size: 17px; font-weight: bold; text-transform: uppercase; letter-spacing: .02em; margin-top: 2px; }
+  .dollar { color: var(--caramel); margin-left: 6px; letter-spacing: .06em; }
+  .meta { font-size: 13.5px; color: var(--muted); margin: -4px 0 10px; line-height: 1.5; }
+  .meta b { color: var(--ink); }
+  .label { font-size: 11px; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: var(--caramel); margin: 12px 0 6px; }
+
+  .prompt { position: relative; border-left: 2px solid var(--caramel); background: #FAF8F6; border-radius: 0 8px 8px 0; padding: 12px 14px; }
+  .prompt p { font-size: 15.5px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+  .copy { display: inline-block; margin-top: 10px; font: bold 13px "Trebuchet MS", sans-serif; color: #fff; background: var(--ink); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .copy.done { background: var(--caramel); }
+  .note { font-size: 14px; color: var(--body); line-height: 1.55; margin-top: 10px; }
+
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  @media (max-width: 700px) { .steps { grid-template-columns: 1fr; gap: 10px; } }
+  .step { border-top: 2px solid var(--ink); padding-top: 8px; font-size: 14px; line-height: 1.5; color: var(--body); }
+  .step strong { display: block; color: var(--ink); text-transform: uppercase; font-size: 13.5px; letter-spacing: .04em; margin-bottom: 2px; }
+  .step strong b { color: var(--caramel); margin-right: 4px; }
+
+  .safe { border: 1px solid var(--ink); border-radius: 12px; padding: 14px 16px; margin-top: 24px; font-size: 14.5px; line-height: 1.55; color: var(--body); }
+  .safe b { color: var(--ink); }
+
+  .cta { text-align: center; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .cta p { color: var(--body); font-size: 15px; line-height: 1.55; max-width: 480px; margin: 0 auto 16px; }
+  .btn { display: inline-block; background: var(--caramel); color: #fff; font-weight: bold; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-size: 15px; }
+  .credit { text-align: center; font-size: 12.5px; color: var(--muted); font-style: italic; margin-top: 22px; }
+  footer { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 18px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  footer img { height: 28px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">AI Freedom Summit &bull; Takeaway</div>
+  <h1>8 prompts. <span>7 agents.</span></h1>
+  <div class="rule">Copy, paste, go</div>
+  <p class="lead">Tap Copy, paste into your AI, and swap the [brackets] for your real details. Start with one line about you: your business, your size, your role.</p>
+  <div class="tools">
+    <a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT &rarr;</a>
+    <a href="https://claude.ai" target="_blank" rel="noopener">Open Claude &rarr;</a>
+    <a href="https://x.ai/bot" target="_blank" rel="noopener">Open Grok Bot &rarr;</a>
+  </div>
+  <div class="jump"><a href="#prompts">The 8 prompts</a> &nbsp;&bull;&nbsp; <a href="#agents">The 7 agents</a></div>
+
+  <h2 id="prompts">The 8 prompts</h2>
+  <p class="sub">One starter prompt per big idea from the stage.</p>
+  <div id="prompt-list"></div>
+
+  <h2 id="agents">Turn a prompt into an agent</h2>
+  <p class="sub">A prompt is something you ask once. An agent is a job you hand off: your tools connected, running on a schedule, reporting back to you. Start with one, not seven.</p>
+  <div class="steps">
+    <div class="step"><strong><b>1</b>Make it</strong>Open your AI. Start a new Project, custom GPT or agent. Name it after the role.</div>
+    <div class="step"><strong><b>2</b>Brief it</strong>Copy the instructions below into its instructions box, plus one line about your business.</div>
+    <div class="step"><strong><b>3</b>Connect it</strong>Link the tools it needs. Can't? Upload an export instead.</div>
+    <div class="step"><strong><b>4</b>Run it once</strong>Send the first message, check the answer, tell it what to fix.</div>
+    <div class="step"><strong><b>5</b>Schedule it</strong>Ask it to run on repeat. If it can't, set a calendar reminder.</div>
+  </div>
+  <div id="agent-list"></div>
+
+  <div class="safe"><b>Before you connect anything:</b> use a paid business plan, give read-only access where you can, and have it draft for your approval. Never paste passwords, bank or card numbers, SSNs, or customers' personal details into a public AI tool.</div>
+
+  <div class="cta">
+    <p>Want these running on your real systems, every day, without you in the room?</p>
+    <a class="btn" href="https://calendly.com/zforsythe-omadligroup">Book Your Blueprint Call &rarr;</a>
+  </div>
+  <div class="credit">Session ideas and agent roles from the AI Freedom Summit. Starter prompts and setups written by Omadli Group.</div>
+  <footer>
+    <img src="omadli-logo-caramel.png" alt="Omadli Group">
+    <span>Data and AI for Construction</span>
+    <span>&bull;</span>
+    <a href="https://omadligroup.com">omadligroup.com</a>
+  </footer>
+
+</div>
+
+<script>
+const PROMPTS = [
+  { kicker: "Find the constraint", title: "Find the one bottleneck",
+    text: "Here are my weekly numbers for the last 8 weeks: [leads, quotes sent, jobs won, jobs done, invoiced, collected]. Find the ONE stage holding everything back, what it costs me a month, and the first fix to try this week." },
+  { kicker: "Bonus: the Money Prompt", title: "Find money in your inbox", money: true,
+    text: "Go into my email and find ways to save me money.",
+    note: "One line. Connect your email to the AI first so it can read your receipts and renewals.",
+    alt: "Here are 3 months of card charges: [paste, account numbers removed]. Find duplicate charges, subscriptions nobody uses, and vendors I don't recognize. Total it up and list what to cancel." },
+  { kicker: "One message per person", title: "Speak each buyer's language",
+    text: "Here are 5 very different customers I want more of: [who they are, what problem they hired us for]. Write each one a different 3-sentence message, in their words, not mine. No one message for everyone." },
+  { kicker: "Decisions stuck on you", title: "Your morning chief of staff",
+    text: "Act as my chief of staff. Ask me 5 questions about today, highest impact first, one at a time. Then bring me no more than 3 decisions only I can make, and tell me who should own the rest." },
+  { kicker: "Coach the close", title: "What your winners do",
+    text: "Here are notes or transcripts from 2 deals we won and 2 we lost: [paste]. What did we do differently in the wins? Give me 3 habits for every sales call and the exact questions to ask." },
+  { kicker: "Stop being the ceiling", title: "Get it out of your head",
+    text: "Interview me one question at a time about how I [price a job / onboard a client / approve a bill]. Stop after 15. Turn it into a 10-minute team training: a checklist, a real example, 3 quiz questions." },
+  { kicker: "Quiet customers leave", title: "Who needs you this week",
+    text: "Here's my customer list with last contact date and open work: [paste]. Rate each one green, yellow or red for risk of leaving. For every red, draft a short check-in in my voice. No pitch." },
+  { kicker: "Authority brand", title: "Content from real questions",
+    text: "Here are questions customers asked me this month: [paste from calls, emails, texts]. Pick the 3 that come up most. Write each as a one-sentence hook and a 60-second answer in my words." }
+];
+
+const AGENTS = [
+  { name: "Constraint Finder", from: 1, runs: "Every Monday", setup: "10 min",
+    connect: "CRM, Stripe or your accounting tool, Slack, and email for the Money Prompt",
+    instructions: "You are my Constraint Finder. Each week, pull my numbers for every stage: leads, quotes sent, jobs won, jobs done, invoiced, collected. If a number is missing, ask me for it before you answer. Name the ONE stage holding everything back and rate it red, yellow or green. Show the evidence, estimate what it costs me per month, and give one fix to try this week. Keep the same #1 until the numbers prove it moved.",
+    first: "Pull last week's numbers and find my #1 constraint. Then run this every Monday at 8:00." },
+  { name: "Creative Strategist", from: 3, runs: "Weekly", setup: "10 min",
+    connect: "Your customer list and website. Each week, up to 50 customers or leads",
+    instructions: "You are my Creative Strategist. I sell [what you sell] to [who you sell to]. Each week I'll give you up to 50 customers or leads. For each one, work out the problem they most likely need solved, using my website and customer list as proof. Write a different 3-sentence message for each person, in their words, not mine. Never send the same message to two people. Draft only: I approve before anything goes out.",
+    first: "Here's this week's list: [paste]. Then remind me every Monday to send a new one." },
+  { name: "Chief of Staff", from: 4, runs: "Every morning", setup: "20 min",
+    connect: "Your notes, calendar, inbox, task list and any other agents you run",
+    instructions: "You are my Chief of Staff. You don't do the work, you route it. Every morning, check my calendar, inbox and task list, then ask me 5 questions about today, highest impact first, one at a time. Bring me no more than 3 decisions only I can make. For everything else, tell me who should own it and draft the handoff message.",
+    first: "Start my morning. Then run this every weekday at 7:30." },
+  { name: "Deal Coach", from: 5, runs: "Last 60 days, then weekly", setup: "15 min",
+    connect: "Your CRM with its activity (Close, HubSpot or Salesforce) and call recordings (Fireflies, Gong or Fathom)",
+    instructions: "You are my Deal Coach. Read our CRM activity and call transcripts. Compare the deals we won with the deals we lost. Name what the best closers do differently: the questions they ask, how fast they follow up, how they set next steps. Give each rep 3 habits to work on, with a real example from their own calls. Each week, re-check and tell me who improved.",
+    first: "Run the last 60 days. Then re-check every Friday." },
+  { name: "Team Trainer", from: 6, runs: "Per topic", setup: "10 min",
+    connect: "Your notes, email and Slack, so it can learn your language",
+    instructions: "You are my Team Trainer. Interview me one question at a time about [topic]. Stop after 15 questions. Turn my answers into a 10-minute training I can run live: why it matters, a step-by-step checklist, one real example, and 3 quiz questions. Use my words and stories, not textbook language.",
+    first: "Suggest 5 topics my team needs most, then interview me on the first one." },
+  { name: "Client Host", from: 7, runs: "Every morning + monthly review", setup: "30 min",
+    connect: "Your CRM, payments, project folders, support inbox, call notes and email",
+    instructions: "You are my Client Host. Every morning, review my customers using our CRM, payments, open work and inbox. Rate each one green, yellow or red for risk of leaving. Bring me the customers who need me most today (no more than 9), why, and a short draft in my voice for each. No pitches. Once a month, show me who moved up or down.",
+    first: "Run today's list. Then run this every morning at 8:00." },
+  { name: "Content Strategist", from: 8, runs: "Weekly", setup: "15 min",
+    connect: "Customer calls, DMs and comments, top posts in your niche, your past posts",
+    instructions: "You are my Content Strategist. Each week, read my customer calls, DMs and comments, plus the top posts in my niche. Find the 3 problems my customers raise most. For each, write a one-sentence hook and a 60-second script in my voice. My positioning: [what you do, who for]. Tell me which one to film first and why.",
+    first: "Here's what customers asked this month: [paste]. Then run this every Monday." }
+];
+
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const pad = n => String(n).padStart(2, "0");
+const box = text => `<div class="prompt"><p>${esc(text)}</p><button class="copy" type="button" data-text="${esc(text).replace(/"/g, "&quot;")}">Copy</button></div>`;
+
+document.getElementById("prompt-list").innerHTML = PROMPTS.map((p, i) => `
+  <div class="card${p.money ? " money" : ""}">
+    <div class="head"><span class="num">${pad(i + 1)}</span><div><div class="lesson">${p.kicker}</div><div class="title">${esc(p.title)}${p.money ? '<span class="dollar">$$$</span>' : ""}</div></div></div>
+    ${box(p.text)}
+    ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+    ${p.alt ? `<div class="label">No email connection? Use this</div>${box(p.alt)}` : ""}
+  </div>`).join("");
+
+document.getElementById("agent-list").innerHTML = AGENTS.map((a, i) => `
+  <div class="card">
+    <div class="head"><span class="num">${pad(i + 1)}</span><div><div class="lesson">Starts from prompt ${a.from}</div><div class="title">${esc(a.name)}</div></div></div>
+    <p class="meta"><b>Runs:</b> ${a.runs} &nbsp;•&nbsp; <b>Setup:</b> ${a.setup}<br><b>Connect:</b> ${esc(a.connect)}</p>
+    <div class="label">Instructions</div>${box(a.instructions)}
+    <div class="label">First message</div>${box(a.first)}
+  </div>`).join("");
+
+function fallbackCopy(text) {
+  const t = document.createElement("textarea");
+  t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+  document.body.append(t); t.select();
+  try { document.execCommand("copy"); } finally { t.remove(); }
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".copy");
+  if (!b) return;
+  const text = b.dataset.text;
+  try { await navigator.clipboard.writeText(text); } catch { fallbackCopy(text); }
+  b.textContent = "Copied"; b.classList.add("done");
+  setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1800);
+});
+</script>
+</body>
+</html>
