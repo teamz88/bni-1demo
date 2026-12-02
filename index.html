@@ -89,13 +89,6 @@
     'member-qa': { src: 'member-qa/', title: 'BNI Member Q&A' },
     'ai-prompts': { src: 'ai-prompts/', title: 'AI Prompts' }
   };
-  // Member Q&A is internal only: all three tabs show on bni1.omadligai.com; the public
-  // bni.omadligai.com shows Brain + AI Prompts (middleware.js also blocks the page itself there).
-  const PRIVATE_HOSTS = ['bni1.omadligai.com', 'localhost', '127.0.0.1'];
-  if (!PRIVATE_HOSTS.includes(location.hostname.toLowerCase())) {
-    delete VIEWS['member-qa'];
-    document.querySelectorAll('.nav-link[data-view="member-qa"]').forEach(a => a.remove());
-  }
   const DEFAULT_VIEW = 'brain';
   const stage = document.getElementById('stage');
   const frames = {};
