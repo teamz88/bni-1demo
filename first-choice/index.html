@@ -102,6 +102,14 @@
   .flag.bad { background: #F8E0DD; color: var(--g0); }
   .flag.ok { background: #E3F1E8; color: var(--g20); }
   .datecol button { margin-top: 4px; font-size: .66rem; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; cursor: pointer; }
+  .att-key { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 14px; margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .att-key-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .att-key-items div { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+  .att-key-items .mark { grid-row: span 2; display: inline-grid; place-items: center; cursor: default; }
+  .att-key-items b { font-size: .88rem; }
+  .att-key-items small { font-size: .74rem; color: var(--muted); line-height: 1.25; }
+  .att-how { margin: 0; padding-left: 1.1em; font-size: .82rem; color: var(--body); line-height: 1.5; border-left: 1px solid var(--line); padding-left: 1.6em; }
+  @media (max-width: 760px) { .att-key { grid-template-columns: 1fr; } .att-how { border-left: 0; padding-left: 1.1em; } }
   .saving { font-size: .78rem; color: var(--muted); min-width: 7em; }
 
   /* leadership */
@@ -117,6 +125,25 @@
   .ten div { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: .86rem; line-height: 1.35; }
   .ten b { color: var(--cocoa); }
   .src { font-size: .72rem; color: var(--muted); margin-top: 8px; }
+
+  /* workbook sheets: the same four tabs as the monthly Excel, cell for cell */
+  .sheets { display: flex; gap: 2px; margin: 14px 0 0; overflow-x: auto; border-bottom: 2px solid #217346; }
+  .sheets button { border: 1px solid var(--line); border-bottom: 0; background: var(--soft); color: var(--body); padding: 7px 16px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: .86rem; font-weight: 600; white-space: nowrap; }
+  .sheets button[aria-selected=true] { background: #fff; color: #217346; border-color: #217346; box-shadow: inset 0 3px 0 #217346; }
+  .sheet { margin-top: 12px; }
+  .xl-wrap { overflow: auto; border: 1px solid #C8C8C8; background: #fff; max-height: 78vh; }
+  table.xl { border-collapse: collapse; width: auto; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 14px; color: #000; font-variant-numeric: normal; }
+  table.xl td { border: 1px solid #D4D4D4; padding: 2px 6px; height: 22px; white-space: nowrap; text-align: left; background: #fff; }
+  table.xl th { background: #F3F3F3; color: #555; font-weight: 400; font-size: 12px; border: 1px solid #D4D4D4; padding: 2px 6px; position: sticky; top: 0; z-index: 2; cursor: default; letter-spacing: 0; }
+  table.xl td.rn { background: #F3F3F3; color: #555; font-size: 12px; text-align: center; position: sticky; left: 0; z-index: 1; min-width: 34px; padding: 2px 4px; }
+  table.xl tr:hover td { background: inherit; }
+  table.xl td.c { text-align: center; } table.xl td.r { text-align: right; } table.xl td.b { font-weight: 700; }
+  table.xl td.who { cursor: pointer; } table.xl td.who:hover { text-decoration: underline; }
+  .xl-note { font-size: .78rem; color: var(--muted); margin: 6px 0 0; }
+
+  /* one member: a clear way back */
+  .backbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); margin: 6px 0 4px; }
+  .btn.back { font-weight: 700; border-color: var(--caramel); }
 
   dialog { border: 1px solid var(--line); border-radius: 16px; padding: 22px; width: min(420px, 92vw); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
   dialog::backdrop { background: rgba(26,22,20,.35); }
@@ -166,6 +193,19 @@
         <button class="btn primary" id="btn-excel" type="button">Download Excel</button>
         <input type="file" id="file" accept=".xlsx" hidden>
       </div>
+      <div class="sheets" role="tablist" id="sheets">
+        <button type="button" role="tab" data-sheet="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" data-sheet="scoring" aria-selected="false">Scoring</button>
+        <button type="button" role="tab" data-sheet="p1sheet" aria-selected="false">Power of One</button>
+        <button type="button" role="tab" data-sheet="palms" aria-selected="false">PALMS</button>
+        <button type="button" role="tab" data-sheet="subtotals" aria-selected="false">Sub-Totals</button>
+      </div>
+      <div class="sheet" id="sheet-scoring" hidden><div class="xl-wrap"><table class="xl" id="xl-scoring"></table></div></div>
+      <div class="sheet" id="sheet-p1sheet" hidden><div class="xl-wrap"><table class="xl" id="xl-p1"></table></div><p class="xl-note">Same sheet as the monthly workbook. Click a name to open that member.</p></div>
+      <div class="sheet" id="sheet-palms" hidden><div class="xl-wrap"><table class="xl" id="xl-palms"></table></div><p class="xl-note">Same sheet as the monthly workbook. Click a name to open that member.</p></div>
+      <div class="sheet" id="sheet-subtotals" hidden><div class="xl-wrap"><table class="xl" id="xl-sub"></table></div></div>
+      <div class="sheet" id="sheet-overview">
+      <div class="backbar" id="who-bar" hidden><button class="btn back" type="button" id="who-back">← Back to all members</button><span class="muted small" id="who-bar-name"></span></div>
       <div class="kpis" id="kpis"></div>
       <div id="person"></div>
       <div class="tbl-wrap"><table id="p1-table"></table></div>
@@ -186,6 +226,7 @@
         </table></div>
       </details>
       <div class="boards" id="boards"></div>
+      </div>
     </section>
 
     <!-- ============================== ATTENDANCE -->
@@ -199,14 +240,28 @@
         <button class="btn" id="att-add" type="button">Add a member</button>
         <button class="btn" id="att-excel" type="button">Download Excel</button>
       </div>
-      <p class="muted small" style="margin:10px 0">Every Wednesday of the month is a column. Click a box to cycle <b>P</b> present → <b>A</b> absent → <b>L</b> late / left early → <b>S</b> substitute → <b>M</b> medical leave → blank. "All P" fills a new week in one click, then fix the few who were out. It saves as you click.</p>
+      <div class="att-key">
+        <div class="att-key-items">
+          <div><span class="mark P">P</span><b>Present</b><small>Counts as full attendance</small></div>
+          <div><span class="mark A">A</span><b>Absent</b><small>Counts toward the 3 allowed in 6 months</small></div>
+          <div><span class="mark L">L</span><b>Late / left early</b><small>Counts as half attendance</small></div>
+          <div><span class="mark S">S</span><b>Substitute</b><small>Half attendance, not an absence</small></div>
+          <div><span class="mark M">M</span><b>Medical leave</b><small>No effect on attendance</small></div>
+        </div>
+        <ul class="att-how">
+          <li>Each Wednesday of the month is a column.</li>
+          <li>Click a box to change it: P → A → L → S → M → blank.</li>
+          <li><b>All P</b> marks everyone present for that week in one click; then fix the few who were out.</li>
+          <li>Changes save as you click.</li>
+        </ul>
+      </div>
       <div class="tbl-wrap"><table class="att" id="att-table"></table></div>
       <p class="muted small" style="margin-top:10px">Six-month rule (VP playbook, Policy #5): up to 3 absences in any six months. A substitute is not an absence. Call after the 2nd and 3rd; the 4th can open the seat. The last column counts absences in the 26 weeks up to the latest Wednesday ticked.</p>
     </section>
 
     <!-- ============================== LEADERSHIP -->
     <section class="panel" id="lead" hidden>
-      <p class="lead">What the Vice President does, from the BNI Vice President Chapter Playbook 2026–2027 and the "Top 10 Takeaways for Every BNI Vice President" sheet. Ticks are kept in this browser and reset each week (each month for the monthly list).</p>
+      <p class="lead">What the Vice President does, from the BNI Vice President Chapter Playbook 2026–2027 and the "Top 10 Takeaways for Every BNI Vice President" sheet. Ticks are saved on One Brain, so they show on every device, and reset each week (each month for the monthly list).</p>
       <div class="vp-grid" id="vp"></div>
       <h2 style="margin-top:22px">Top 10 takeaways</h2>
       <div class="ten" id="ten"></div>
@@ -274,6 +329,7 @@
     } catch (e) { if (e.message !== 'locked') lock('Could not load the chapter data. Try again.'); return; }
     $('#gate').hidden = true; $('#app').hidden = false;
     initFilters(); renderP1(); renderAtt(); renderVP();
+    moveOldTicks();
   }
 
   // ------------------------------------------------------------ tabs
@@ -367,9 +423,10 @@
     $('#p1-table').querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
       sortDir = sortKey === th.dataset.k ? -sortDir : -1; sortKey = th.dataset.k; renderP1();
     }));
-    $('#p1-table').querySelectorAll('[data-who]').forEach(a => a.addEventListener('click', () => { $('#f-member').value = a.dataset.who; renderP1(); }));
+    $('#p1-table').querySelectorAll('[data-who]').forEach(a => a.addEventListener('click', () => openWho(a.dataset.who)));
 
     renderPerson(who, m, c);
+    renderSheets(m);
 
     // leaderboards (the workbook's Sub-Totals tab)
     const top = (k, f) => Object.entries(rows).map(([id, r]) => [memberById(id), val(r, k)]).filter(x => x[0])
@@ -383,8 +440,11 @@
   }
 
   function renderPerson(who, m, c) {
+    $('#who-bar').hidden = !who;
+    $('#kpis').hidden = $('#boards').hidden = !!who;
     if (!who) { $('#person').innerHTML = ''; return; }
     const mm = memberById(who);
+    $('#who-bar-name').textContent = mm ? mm.name : '';
     const cur = (DATA.power_one[m] || {})[who], prev = c ? (DATA.power_one[c] || {})[who] : null;
     const lines = [
       ['Total score', 'Total Score', v => v], ['Attendance', 'Attendance', v => Math.round(v * 100) + '%'],
@@ -400,11 +460,168 @@
     // this month's ticks
     const ticks = Object.entries(mm.attendance || {}).filter(([d]) => d.startsWith(m)).sort();
     const tickHtml = ticks.length ? ticks.map(([d, s]) => `<span class="mark ${s}" style="display:inline-grid;place-items:center;cursor:default" title="${d}">${s}</span>`).join(' ') : '<span class="muted small">No Wednesdays ticked this month yet.</span>';
-    $('#person').innerHTML = `<div class="person"><div class="card"><div class="row"><h2 style="margin:0">${esc(mm.name)}</h2><span class="spacer"></span><button class="btn" type="button" id="who-clear">Show everyone</button></div>
+    $('#person').innerHTML = `<div class="person"><div class="card"><h2 style="margin:0">${esc(mm.name)}</h2>
       <p class="muted small" style="margin:4px 0 10px">${esc(mm.category || '')}</p>${cmp}${trendHtml}</div>
       <div class="card"><h3>Wednesdays in ${esc(fmtMonth(m))}</h3>${tickHtml}<p class="muted small" style="margin-top:10px">Absences in the last six months: <b>${absences6(mm)}</b> of 3 allowed.</p></div></div>`;
-    $('#who-clear').addEventListener('click', () => { $('#f-member').value = ''; renderP1(); });
   }
+
+  // ---------------------------------------------------------- one member, with Back
+  // Opening a member is a step in the browser history: the page's Back button,
+  // the browser's Back and Esc all return to the list you came from.
+  let cameFrom = 'overview';
+  function openWho(id) {
+    cameFrom = currentSheet;
+    history.pushState({ who: String(id), from: cameFrom }, '', '#member-' + id);
+    showWho(String(id));
+  }
+  function showWho(id) {
+    $('#f-member').value = id || '';
+    if (id) showSheet('overview');
+    renderP1();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goBack() {
+    if (history.state && history.state.who) history.back();
+    else { showWho(''); showSheet(cameFrom); }
+  }
+  window.addEventListener('popstate', e => {
+    const st = e.state || {};
+    showWho(st.who || '');
+    if (!st.who) showSheet(cameFrom || 'overview');
+  });
+  $('#who-back').addEventListener('click', goBack);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#f-member').value && !$('#ask').open) goBack(); });
+  $('#f-member').addEventListener('change', () => {
+    const id = $('#f-member').value;
+    if (id) history.pushState({ who: id, from: currentSheet }, '', '#member-' + id);
+    else if (history.state && history.state.who) history.replaceState({}, '', location.pathname + location.search);
+  });
+
+  // ---------------------------------------------------------- the workbook's four sheets
+  let currentSheet = 'overview';
+  function showSheet(name) {
+    currentSheet = name;
+    document.querySelectorAll('#sheets [data-sheet]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sheet === name)));
+    document.querySelectorAll('#p1 .sheet').forEach(el => { el.hidden = el.id !== 'sheet-' + name; });
+  }
+  document.querySelectorAll('#sheets [data-sheet]').forEach(b => b.addEventListener('click', () => {
+    if ($('#f-member').value) { if (history.state && history.state.who) history.replaceState({}, '', location.pathname + location.search); showWho(''); }
+    showSheet(b.dataset.sheet);
+  }));
+
+  // Workbook colours (its conditional formatting): Total Score 70-100 green,
+  // 50-65 yellow, 30-45 red, 0-25 grey; Points 20 green, 15 yellow, 10 red, under 6 grey.
+  const XL = { green: '#00FF00', yellow: '#FFFF00', red: '#FF0000', grey: '#D9D9D9', title: '#C00000' };
+  const totalFill = v => v >= 70 ? XL.green : v >= 50 ? XL.yellow : v >= 30 ? XL.red : XL.grey;
+  const ptsFill = v => v >= 20 ? XL.green : v >= 15 ? XL.yellow : v >= 10 ? XL.red : v < 6 ? XL.grey : '';
+  const num = v => (typeof v === 'number' ? v : Number(v) || 0);
+  const F = {
+    pct: v => Math.round(num(v) * 100) + '%',
+    d2: v => num(v).toFixed(2),
+    int: v => String(Math.round(num(v))),
+    usd: v => '$' + Math.round(num(v)).toLocaleString('en-US'),
+    gen: v => { const n = num(v); return Number.isInteger(n) ? String(n) : String(+n.toFixed(10)); },
+  };
+  const COLS_AZ = n => { let s = ''; n++; while (n) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  // cells: rows of {v, cls, fill, color, span, who}; null = empty cell
+  function sheetHtml(rows, width, colW) {
+    const head = `<tr><th></th>${Array.from({ length: width }, (_, i) => `<th style="min-width:${(colW && colW[i]) || 64}px">${COLS_AZ(i)}</th>`).join('')}</tr>`;
+    const body = rows.map((r, i) => {
+      let used = 0, tds = '';
+      (r || []).forEach(c => {
+        if (c === undefined) return;
+        const span = (c && c.span) || 1; used += span;
+        if (!c) { tds += '<td></td>'; return; }
+        const st = [c.fill ? `background:${c.fill}` : '', c.color ? `color:${c.color}` : ''].filter(Boolean).join(';');
+        tds += `<td${span > 1 ? ` colspan="${span}"` : ''} class="${c.cls || ''}${c.who ? ' who' : ''}"${c.who ? ` data-who="${esc(c.who)}" title="Open ${esc(c.v)}"` : ''}${st ? ` style="${st}"` : ''}>${esc(c.v)}</td>`;
+      });
+      for (; used < width; used++) tds += '<td></td>';
+      return `<tr><td class="rn">${i + 1}</td>${tds}</tr>`;
+    }).join('');
+    return head + body;
+  }
+  const T = (v, cls, extra) => ({ v, cls, ...(extra || {}) });
+
+  function renderSheets(m) {
+    const rows = DATA.power_one[m] || {};
+    const label = m ? fmtMonth(m) : '';
+    const list = Object.entries(rows).map(([id, r]) => ({ id, m: memberById(id), r })).filter(x => x.m);
+    const fn = x => x.m.first || x.m.name.split(' ')[0], ln = x => x.m.last || x.m.name.split(' ').slice(1).join(' ');
+    const name2 = x => [T(fn(x), '', { who: x.id }), T(ln(x), '', { who: x.id })];
+    const CH = 'BNI 1st Choice';
+
+    // Scoring (static: the chapter's scoring table)
+    const sc = [
+      [T('Scoring', 'c b', { span: 10, fill: XL.title })],
+      ['Attendance', 'Points', 'Ref. Passed Per Week', 'Points', 'Visitors Per Week', 'Points', "1 to 1's per week", 'Points', 'CEU per Week', 'Points'].map(h => T(h, 'c b')),
+      ['95%-100%', 20, '1 per week', 20, 0.23, 20, 1, 20, 1, 20],
+      ['85%-94%', 15, '.75-.99', 15, '.173-.22', 15, '.75 - .99', 15, '.75 - .99', 15],
+      ['75%-84%', 10, '.5-.74', 10, '.115-.172', 10, '.5 - .74', 10, '.5 - .74', 10],
+      ['<75%', 0, '.25-.49', 5, '.057-.114', 5, '.25 - .49', 5, '.25 - .49', 5],
+      ['', '', '< .25', 0, '<.057', 0, '<.25', 0, '<.25', 0],
+    ].map((r, i) => i < 2 ? r : r.map(v => T(String(v), 'c')));
+    sc.push([T('Attendance is based on .5 for any Lates or Subs. Medical leaves have NO effect.', 'c b', { span: 10 })]);
+    $('#xl-scoring').innerHTML = sheetHtml(sc, 10, [100, 64, 150, 64, 130, 64, 130, 64, 110, 64]);
+
+    if (!list.length) {
+      ['#xl-p1', '#xl-palms', '#xl-sub'].forEach(s => { $(s).innerHTML = `<tr><td class="empty">No Power of One for this month yet.</td></tr>`; });
+      return;
+    }
+    const n = (x, k) => num(x.r[k]);
+    // The workbook's own row order (kept at upload) decides ties exactly as Excel shows them.
+    const ordered = (arr, key, cmp) => arr.every(x => x.r._order && x.r._order[key] != null)
+      ? [...arr].sort((a, b) => a.r._order[key] - b.r._order[key]) : [...arr].sort(cmp);
+
+    // Power of One: highest Total Score first
+    const p1 = ordered(list, 'p1', (a, b) => n(b, 'Total Score') - n(a, 'Total Score') || n(b, 'Attendance') - n(a, 'Attendance'));
+    const pts = v => T(F.gen(v), 'c', { fill: ptsFill(num(v)) });
+    $('#xl-p1').innerHTML = sheetHtml([
+      ['Chapter', 'First Name', 'Last Name', 'Total Score', 'Attendance', 'Points', 'Ref Per Week', 'Points', 'Visitor Per Week', 'Points', '121 Per Week', 'Points', 'CEU Per Week', 'Points'].map(h => T(h, 'c b')),
+      ...p1.map(x => [T(CH), ...name2(x), T(F.gen(n(x, 'Total Score')), 'c', { fill: totalFill(n(x, 'Total Score')) }),
+        T(F.pct(n(x, 'Attendance')), 'c'), pts(n(x, 'Attendance Points')),
+        T(F.d2(n(x, 'Ref Per Week')), 'c'), pts(n(x, 'Ref Points')),
+        T(F.d2(n(x, 'Visitor Per Week')), 'c'), pts(n(x, 'Visitor Points')),
+        T(F.d2(n(x, '121 Per Week')), 'c'), pts(n(x, '121 Points')),
+        T(F.d2(n(x, 'CEU Per Week')), 'c'), pts(n(x, 'CEU Points'))]),
+    ], 14, [150, 100, 100, 80, 80, 54, 90, 54, 110, 54, 90, 54, 90, 54]);
+
+    // PALMS: as the region report lists it (fewest P first)
+    const PK = ['P', 'A', 'L', 'M', 'S', 'RGI', 'RGO', 'RRI', 'RRO', 'V', '1-2-1', 'TYFCB', 'CEU'];
+    const palms = ordered(list, 'palms', (a, b) => n(a, 'P') - n(b, 'P') || fn(a).localeCompare(fn(b)));
+    $('#xl-palms').innerHTML = sheetHtml([
+      [T('Chapter'), T('First Name'), T('Last Name'), ...PK.map(h => T(h, 'r'))],
+      ...palms.map(x => [T(CH), ...name2(x), ...PK.map(k => T(k === 'TYFCB' ? F.d2(n(x, k)) : F.gen(n(x, k)), 'r'))]),
+    ], 16, [190, 80, 140, 34, 34, 34, 34, 34, 44, 44, 44, 44, 34, 48, 80, 44]);
+
+    // Sub-Totals: four ranked blocks side by side, highest to lowest
+    const order = palms; // ties keep the PALMS order
+    const rank = (ok, key) => ordered(order, ok, (a, b) => key(b) - key(a));
+    const A = rank('tyfcb', x => n(x, 'TYFCB')), B = rank('ref', x => n(x, 'RGI') + n(x, 'RGO')), C = rank('121', x => n(x, '1-2-1')), D = rank('ceu', x => n(x, 'CEU'));
+    const sum = (k) => list.reduce((t, x) => t + n(x, k), 0);
+    const sub = [
+      [T(`BNI 1st Choice  |  ${label} Power of One  |  Sub-Totals, Highest to Lowest`, 'c b', { span: 21, fill: XL.title, color: '#fff' })],
+      [],
+      [T('TYFCB', 'c b', { span: 4, fill: XL.title, color: '#fff' }), null, T('(RGI + RGO)', 'c b', { span: 6, fill: XL.title, color: '#fff' }), null,
+        T('1-2-1', 'c b', { span: 4, fill: XL.title, color: '#fff' }), null, T('CEU', 'c b', { span: 4, fill: XL.title, color: '#fff' })],
+      ['First Name', 'Last Name', 'TYFCB', 'Total Score', '', 'First Name', 'Last Name', 'RGI', 'RGO', 'RGI + RGO', 'Ref Points', '', 'First Name', 'Last Name', '1-2-1', '121 Points', '', 'First Name', 'Last Name', 'CEU', 'CEU Points']
+        .map(h => h ? T(h, 'c b') : null),
+    ];
+    for (let i = 0; i < list.length; i++) {
+      const a = A[i], b = B[i], c = C[i], d = D[i];
+      sub.push([...name2(a), T(F.usd(n(a, 'TYFCB')), 'c'), T(F.int(n(a, 'Total Score')), 'c', { fill: totalFill(n(a, 'Total Score')) }), null,
+        ...name2(b), T(F.int(n(b, 'RGI')), 'c'), T(F.int(n(b, 'RGO')), 'c'), T(F.int(n(b, 'RGI') + n(b, 'RGO')), 'c b'), T(F.int(n(b, 'Ref Points')), 'c', { fill: ptsFill(n(b, 'Ref Points')) }), null,
+        ...name2(c), T(F.int(n(c, '1-2-1')), 'c'), T(F.int(n(c, '121 Points')), 'c', { fill: ptsFill(n(c, '121 Points')) }), null,
+        ...name2(d), T(F.int(n(d, 'CEU')), 'c'), T(F.int(n(d, 'CEU Points')), 'c', { fill: ptsFill(n(d, 'CEU Points')) })]);
+    }
+    sub.push([T('Sub-Total', 'b'), null, T(F.usd(sum('TYFCB')), 'c b'), null, null,
+      T('Sub-Total', 'b'), null, T(F.int(sum('RGI')), 'c b'), T(F.int(sum('RGO')), 'c b'), T(F.int(sum('RGI') + sum('RGO')), 'c b'), null, null,
+      T('Sub-Total', 'b'), null, T(F.int(sum('1-2-1')), 'c b'), null, null,
+      T('Sub-Total', 'b'), null, T(F.int(sum('CEU')), 'c b'), null]);
+    sub.push([]);
+    sub.push([T(`Source: MA Middlesex ${label} Power of One Report (PALMS tab), BNI 1st Choice current members. Point colors follow the Scoring tab.`, '', { span: 21 })]);
+    $('#xl-sub').innerHTML = sheetHtml(sub, 21, [80, 90, 80, 80, 18, 80, 90, 44, 44, 76, 76, 18, 80, 90, 50, 76, 18, 80, 90, 50, 76]);
+  }
+  ['#xl-p1', '#xl-palms', '#xl-sub'].forEach(s => $(s).addEventListener('click', e => { const td = e.target.closest('[data-who]'); if (td) openWho(td.dataset.who); }));
 
   $('#btn-excel').addEventListener('click', () => download(`export.xlsx?month=${$('#f-month').value}&compare=${$('#f-compare').value}&member=${$('#f-member').value}`));
   async function download(path) {
@@ -586,8 +803,23 @@
     if (w === 'month') return d.toISOString().slice(0, 7);
     const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return 'wk' + iso(mon);
   }
+  // Ticks made before they were saved on One Brain lived in this browser: send them up once.
+  async function moveOldTicks() {
+    let old = {};
+    try { old = JSON.parse(localStorage.getItem('bni-vp-ticks') || '{}'); } catch (e) { return; }
+    const ids = Object.keys(old).filter(id => !(DATA.vp_ticks || []).includes(id));
+    try {
+      for (const id of ids) {
+        const r = await api('vp/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done: true }) });
+        if (!r.ok) return;
+        DATA.vp_ticks = (DATA.vp_ticks || []).concat([id]);
+      }
+      localStorage.removeItem('bni-vp-ticks');
+      if (ids.length) renderVP();
+    } catch (e) {}
+  }
   function renderVP() {
-    const store = (() => { try { return JSON.parse(localStorage.getItem('bni-vp-ticks') || '{}'); } catch (e) { return {}; } })();
+    const store = Object.fromEntries((DATA.vp_ticks || []).map(id => [id, 1]));
     $('#vp').innerHTML = VP.map((sec, si) => {
       const pk = periodKey(sec.w);
       return `<div class="card"><h3>${sec.t}</h3><ul class="check">${sec.items.map((it, ii) => {
@@ -595,11 +827,19 @@
         return `<li class="${on ? 'done' : ''}"><input type="checkbox" id="vp${si}_${ii}" data-id="${id}" ${on ? 'checked' : ''}><label for="vp${si}_${ii}"><span>${esc(it)}</span></label></li>`;
       }).join('')}</ul></div>`;
     }).join('') + RULES.map(([t, items]) => `<div class="card"><h3>${t}</h3><ul class="plain">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
-    $('#vp').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
-      const s = (() => { try { return JSON.parse(localStorage.getItem('bni-vp-ticks') || '{}'); } catch (e) { return {}; } })();
-      if (cb.checked) s[cb.dataset.id] = 1; else delete s[cb.dataset.id];
-      try { localStorage.setItem('bni-vp-ticks', JSON.stringify(s)); } catch (e) {}
-      cb.closest('li').classList.toggle('done', cb.checked);
+    // Ticks are saved on One Brain, so every device and every VP sees the same list.
+    $('#vp').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', async () => {
+      const id = cb.dataset.id, done = cb.checked;
+      cb.closest('li').classList.toggle('done', done);
+      try {
+        const r = await api('vp/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done }) });
+        if (!r.ok) throw new Error('save');
+        DATA.vp_ticks = (DATA.vp_ticks || []).filter(x => x !== id).concat(done ? [id] : []);
+        toast(done ? 'Saved' : 'Unticked and saved');
+      } catch (e) {
+        cb.checked = !done; cb.closest('li').classList.toggle('done', !done);
+        if (e.message !== 'locked') toast('Not saved. Check the connection and try again.');
+      }
     }));
     $('#ten').innerHTML = TEN.map(([t, d], i) => `<div><b>${i + 1}. ${esc(t)}</b><br>${esc(d)}</div>`).join('');
   }
