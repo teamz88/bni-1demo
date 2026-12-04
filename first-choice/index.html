@@ -112,6 +112,37 @@
   @media (max-width: 760px) { .att-key { grid-template-columns: 1fr; } .att-how { border-left: 0; padding-left: 1.1em; } }
   .saving { font-size: .78rem; color: var(--muted); min-width: 7em; }
 
+  /* renewals, on top of attendance */
+  .renew { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+  .renew-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .renew-head h2 { margin: 0; font-size: 1rem; }
+  .renew-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-top: 10px; }
+  .rn { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .84rem; display: grid; gap: 2px; border-left: 4px solid var(--g10); }
+  .rn.late { border-left-color: var(--g0); } .rn.soon { border-left-color: var(--g5); }
+  .rn b { font-size: .9rem; } .rn .when { color: var(--body); } .rn .facts { color: var(--muted); font-size: .76rem; }
+  .renew-edit { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; }
+  .renew-edit label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .84rem; padding: 3px 0; border-bottom: 1px solid var(--soft); }
+  .renew-edit input { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; font-size: .8rem; }
+  /* leadership: compact checklist rows, reference collapsed */
+  .vp-sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .vp-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .vp-head h3 { margin: 0; font-size: .9rem; color: var(--ink); }
+  .vp-head .when { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .vp-prog { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--muted); }
+  .vp-bar { width: 80px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .vp-bar i { display: block; height: 100%; background: var(--g20); }
+  .vp-items { list-style: none; margin: 0; padding: 4px 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 8px; }
+  .vp-items li { display: flex; gap: 9px; align-items: flex-start; padding: 5px 8px; border-radius: 8px; font-size: .84rem; line-height: 1.3; }
+  .vp-items li:hover { background: var(--soft); }
+  .vp-items input { margin-top: 2px; accent-color: var(--g20); flex: none; width: 15px; height: 15px; cursor: pointer; }
+  .vp-items label { cursor: pointer; }
+  .vp-items li.done label { color: var(--muted); text-decoration: line-through; }
+  details.vp-ref { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  details.vp-ref summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: .9rem; }
+  .vp-ref-body { padding: 0 14px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 22px; font-size: .82rem; line-height: 1.4; color: var(--body); }
+  .vp-ref-body h4 { margin: 6px 0 2px; font-size: .8rem; color: var(--cocoa); }
+  .vp-ref-body ul { margin: 0; padding-left: 1.1em; } .vp-ref-body li { margin: 2px 0; }
+  .vp-ref-body .tk b { color: var(--ink); }
   /* leadership */
   .vp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
   .vp-grid .card h3 { color: var(--cocoa); }
@@ -162,13 +193,11 @@
   <h1>BNI <span>1st Choice</span></h1>
 
   <section class="gate" id="gate" hidden>
-    <form class="card" id="gate-form" autocomplete="off">
-      <h2>This tab needs the chapter key</h2>
-      <p class="muted small">Ask the chapter VP for it. You only type it once per browser session.</p>
-      <input type="password" id="gate-key" placeholder="Chapter key" aria-label="Chapter key" required>
-      <div class="err" id="gate-err" role="alert"></div>
-      <button class="btn primary" type="submit">Open</button>
-    </form>
+    <div class="card">
+      <h2>Could not load the chapter data</h2>
+      <p class="err" id="gate-err" role="alert"></p>
+      <button class="btn primary" type="button" id="gate-retry">Try again</button>
+    </div>
   </section>
 
   <div id="app" hidden>
@@ -231,6 +260,7 @@
 
     <!-- ============================== ATTENDANCE -->
     <section class="panel" id="att" hidden>
+      <div class="renew" id="renew"></div>
       <div class="row">
         <button class="btn" id="att-prev" type="button" aria-label="Previous month">‹</button>
         <strong id="att-title" style="min-width:9em;text-align:center"></strong>
@@ -261,11 +291,9 @@
 
     <!-- ============================== LEADERSHIP -->
     <section class="panel" id="lead" hidden>
-      <p class="lead">What the Vice President does, from the BNI Vice President Chapter Playbook 2026–2027 and the "Top 10 Takeaways for Every BNI Vice President" sheet. Ticks are saved on One Brain, so they show on every device, and reset each week (each month for the monthly list).</p>
-      <div class="vp-grid" id="vp"></div>
-      <h2 style="margin-top:22px">Top 10 takeaways</h2>
-      <div class="ten" id="ten"></div>
-      <p class="src">Sources: Vice President Chapter Playbook 2026–2027 (BNI Global), BNI VP 2.0 "Top 10 Takeaways". Page numbers refer to the playbook PDF.</p>
+      <p class="muted small" style="margin:0 0 12px">The VP's checklist from the Vice President Chapter Playbook 2026–2027. Ticks save on One Brain and start fresh each week (the monthly list each month).</p>
+      <div id="vp"></div>
+      <div id="vp-more"></div>
     </section>
   </div>
 </div>
@@ -296,37 +324,24 @@
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 
   async function api(path, opts = {}) {
-    const r = await fetch(API + path, { ...opts, headers: { 'X-BNI-Key': KEY, ...(opts.headers || {}) } });
-    if (r.status === 403) { lock('The key no longer works. Type it again.'); throw new Error('locked'); }
+    const r = await fetch(API + path, { ...opts, headers: { ...(opts.headers || {}) } });
     return r;
   }
 
   // ------------------------------------------------------------ gate
+  // No key any more (Zulfiya 2026-12-04): the page opens straight away. This only
+  // shows when One Brain cannot be reached.
   function lock(msg) {
-    try { sessionStorage.removeItem(KEY_STORE); } catch (e) {}
-    KEY = ''; $('#app').hidden = true; $('#gate').hidden = false; $('#gate-err').textContent = msg || '';
-    $('#gate-key').focus();
+    $('#app').hidden = true; $('#gate').hidden = false; $('#gate-err').textContent = msg || '';
   }
-  $('#gate-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const k = $('#gate-key').value.trim();
-    $('#gate-err').textContent = '';
-    try {
-      const r = await fetch(API + 'unlock/', { method: 'POST', headers: { 'X-BNI-Key': k } });
-      if (r.status === 429) { $('#gate-err').textContent = 'Too many tries. Wait a minute.'; return; }
-      if (!r.ok) { $('#gate-err').textContent = 'That key is not right.'; return; }
-      KEY = k; try { sessionStorage.setItem(KEY_STORE, k); } catch (e) {}
-      $('#gate-key').value = '';
-      load();
-    } catch (err) { $('#gate-err').textContent = 'Could not reach One Brain. Check the connection.'; }
-  });
+  $('#gate-retry').addEventListener('click', () => { $('#gate').hidden = true; load(); });
 
   async function load() {
     try {
       const r = await api('');
       if (!r.ok) throw new Error();
       DATA = await r.json();
-    } catch (e) { if (e.message !== 'locked') lock('Could not load the chapter data. Try again.'); return; }
+    } catch (e) { lock('Check the internet connection, then try again.'); return; }
     $('#gate').hidden = true; $('#app').hidden = false;
     initFilters(); renderP1(); renderAtt(); renderVP();
     moveOldTicks();
@@ -688,7 +703,44 @@
     if (n === 2) return `<span class="flag warn">2 · call them</span>`;
     return `<span class="flag ok">${n}</span>`;
   }
+  // ---------------------------------------------------------- renewals (top of Attendance)
+  // Who renews in the next 90 days, or is past the date (BNI: days 1-15 late fee, 16-31
+  // expired, day 32 dropped). Dates are typed in once from BNI Connect and saved on One Brain.
+  let renewEdit = false;
+  function renderRenew() {
+    const today = new Date(iso(new Date()) + 'T12:00');
+    const days = d => Math.round((new Date(d + 'T12:00') - today) / 864e5);
+    const active = DATA.members.filter(m => m.active).sort((a, b) => a.name.localeCompare(b.name));
+    const lastMonth = months()[0], p1 = lastMonth ? DATA.power_one[lastMonth] || {} : {};
+    const due = active.filter(m => m.renewal && days(m.renewal) <= 90 && days(m.renewal) >= -31)
+      .sort((a, b) => a.renewal.localeCompare(b.renewal));
+    const fmt = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const missing = active.filter(m => !m.renewal).length;
+    const cards = due.map(m => {
+      const n = days(m.renewal), sc = (p1[m.id] || {})['Total Score'];
+      const when = n < 0 ? `${-n} day${n === -1 ? '' : 's'} past renewal` : n === 0 ? 'renews today' : `renews in ${n} day${n === 1 ? '' : 's'}`;
+      return `<div class="rn ${n < 0 ? 'late' : n <= 30 ? 'soon' : ''}"><b>${esc(m.name)}</b><span class="when">${fmt(m.renewal)} · ${when}</span>
+        <span class="facts">${absences6(m)} absences in 6 months${sc != null ? ` · Power of One ${sc}` : ''}</span></div>`;
+    }).join('');
+    $('#renew').innerHTML = `<div class="renew-head"><h2>Coming up for renewal</h2>
+        <span class="muted small">next 90 days${missing ? ` · ${missing} member${missing === 1 ? '' : 's'} without a renewal date` : ''}</span>
+        <span class="spacer"></span><button class="btn" type="button" id="renew-toggle">${renewEdit ? 'Done' : 'Set renewal dates'}</button></div>
+      ${due.length ? `<div class="renew-list">${cards}</div>` : `<p class="muted small" style="margin:8px 0 0">${missing === active.length ? 'No renewal dates yet. Click <b>Set renewal dates</b> and copy them from BNI Connect (Operations → Manage Memberships).' : 'Nobody renews in the next 90 days.'}</p>`}
+      ${renewEdit ? `<div class="renew-edit">${active.map(m => `<label>${esc(m.name)}<input type="date" data-renew="${m.id}" value="${esc(m.renewal || '')}"></label>`).join('')}</div>` : ''}`;
+    $('#renew-toggle').addEventListener('click', () => { renewEdit = !renewEdit; renderRenew(); });
+    $('#renew').querySelectorAll('[data-renew]').forEach(inp => inp.addEventListener('change', async () => {
+      const m = memberById(inp.dataset.renew), before = m.renewal;
+      m.renewal = inp.value || null;
+      try {
+        const r = await api(`members/${m.id}/`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ renewal: inp.value || '' }) });
+        if (!r.ok) throw new Error('save');
+        toast(`Saved ${m.name}'s renewal date`); renderRenew();
+      } catch (e) { m.renewal = before; inp.value = before || ''; toast('Not saved. Check the connection and try again.'); }
+    }));
+  }
+
   function renderAtt() {
+    renderRenew();
     const days = wednesdays(attMonth);
     $('#att-title').textContent = attMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     const people = DATA.members.filter(m => m.active || days.some(d => (m.attendance || {})[d])).sort((a, b) => a.name.localeCompare(b.name));
@@ -822,29 +874,42 @@
     const store = Object.fromEntries((DATA.vp_ticks || []).map(id => [id, 1]));
     $('#vp').innerHTML = VP.map((sec, si) => {
       const pk = periodKey(sec.w);
-      return `<div class="card"><h3>${sec.t}</h3><ul class="check">${sec.items.map((it, ii) => {
-        const id = `${si}-${ii}-${pk}`, on = !!store[id];
-        return `<li class="${on ? 'done' : ''}"><input type="checkbox" id="vp${si}_${ii}" data-id="${id}" ${on ? 'checked' : ''}><label for="vp${si}_${ii}"><span>${esc(it)}</span></label></li>`;
-      }).join('')}</ul></div>`;
-    }).join('') + RULES.map(([t, items]) => `<div class="card"><h3>${t}</h3><ul class="plain">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+      const [when, what] = sec.t.includes('·') ? sec.t.split('·').map(x => x.trim()) : [sec.t, ''];
+      const done = sec.items.filter((_, ii) => store[`${si}-${ii}-${pk}`]).length;
+      return `<section class="vp-sec" data-sec="${si}"><div class="vp-head"><span class="when">${esc(when)}</span>${what ? `<h3>${esc(what)}</h3>` : ''}
+        <span class="vp-prog"><span class="vp-n">${done} of ${sec.items.length}</span><span class="vp-bar"><i style="width:${Math.round(100 * done / sec.items.length)}%"></i></span></span></div>
+        <ul class="vp-items">${sec.items.map((it, ii) => {
+          const id = `${si}-${ii}-${pk}`, on = !!store[id];
+          return `<li class="${on ? 'done' : ''}"><input type="checkbox" id="vp${si}_${ii}" data-id="${id}" ${on ? 'checked' : ''}><label for="vp${si}_${ii}">${esc(it)}</label></li>`;
+        }).join('')}</ul></section>`;
+    }).join('');
+    const progress = sec => {
+      const boxes = [...sec.querySelectorAll('input[type=checkbox]')], n = boxes.filter(b => b.checked).length;
+      sec.querySelector('.vp-n').textContent = `${n} of ${boxes.length}`;
+      sec.querySelector('.vp-bar i').style.width = Math.round(100 * n / boxes.length) + '%';
+    };
     // Ticks are saved on One Brain, so every device and every VP sees the same list.
     $('#vp').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', async () => {
-      const id = cb.dataset.id, done = cb.checked;
-      cb.closest('li').classList.toggle('done', done);
+      const id = cb.dataset.id, done = cb.checked, sec = cb.closest('.vp-sec');
+      cb.closest('li').classList.toggle('done', done); progress(sec);
       try {
         const r = await api('vp/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done }) });
         if (!r.ok) throw new Error('save');
         DATA.vp_ticks = (DATA.vp_ticks || []).filter(x => x !== id).concat(done ? [id] : []);
         toast(done ? 'Saved' : 'Unticked and saved');
       } catch (e) {
-        cb.checked = !done; cb.closest('li').classList.toggle('done', !done);
-        if (e.message !== 'locked') toast('Not saved. Check the connection and try again.');
+        cb.checked = !done; cb.closest('li').classList.toggle('done', !done); progress(sec);
+        toast('Not saved. Check the connection and try again.');
       }
     }));
-    $('#ten').innerHTML = TEN.map(([t, d], i) => `<div><b>${i + 1}. ${esc(t)}</b><br>${esc(d)}</div>`).join('');
+    $('#vp-more').innerHTML = `<details class="vp-ref"><summary>Policies to know: attendance, renewals, Membership Committee</summary><div class="vp-ref-body">
+        ${RULES.map(([t, items]) => `<div><h4>${esc(t)}</h4><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></details>
+      <details class="vp-ref"><summary>Top 10 takeaways for every VP</summary><div class="vp-ref-body">
+        ${TEN.map(([t, d], i) => `<div class="tk"><b>${i + 1}. ${esc(t)}.</b> ${esc(d)}</div>`).join('')}</div></details>
+      <p class="src">Sources: Vice President Chapter Playbook 2026–2027 (BNI Global), BNI VP 2.0 "Top 10 Takeaways".</p>`;
   }
 
-  if (KEY) load(); else lock();
+  load();
 })();
 </script>
 </body>
