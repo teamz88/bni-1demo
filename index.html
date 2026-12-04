@@ -64,9 +64,17 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
+    <a class="nav-link" href="#chapters" data-view="chapters" title="Chapters">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+      <span class="nav-text">Chapters<span class="nav-sub">Find your chapter</span></span>
+    </a>
     <a class="nav-link" href="#brain" data-view="brain" title="BNI Brain">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6.2 7.1 9.6 10.4M17.8 7.1l-3.4 3.3M6.2 16.9l3.4-3.3M17.8 16.9l-3.4-3.3"/></svg>
       <span class="nav-text">BNI Brain<span class="nav-sub">Network map of members</span></span>
+    </a>
+    <a class="nav-link" href="#first-choice" data-view="first-choice" title="BNI 1st Choice">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+      <span class="nav-text">BNI 1st Choice<span class="nav-sub">Power of One, attendance, VP</span></span>
     </a>
     <a class="nav-link" href="#member-qa" data-view="member-qa" title="BNI Member Q&amp;A">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 16.5h.01"/></svg>
@@ -85,11 +93,13 @@
 (function () {
   // Each view loads once, on first visit, and stays mounted so switching back keeps its state.
   const VIEWS = {
+    'chapters': { src: 'chapters/', title: 'BNI Chapters' },
     'brain': { src: 'bni-brain/', title: 'BNI Brain' },
+    'first-choice': { src: 'first-choice/', title: 'BNI 1st Choice' },
     'member-qa': { src: 'member-qa/', title: 'BNI Member Q&A' },
     'ai-prompts': { src: 'ai-prompts/', title: 'AI Prompts' }
   };
-  const DEFAULT_VIEW = 'brain';
+  const DEFAULT_VIEW = 'chapters';
   const stage = document.getElementById('stage');
   const frames = {};
   let current = null;
