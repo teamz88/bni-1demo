@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BNI 1st Choice | Omadli Group</title>
+<style>
+  :root {
+    --caramel: #BA8055; --cocoa: #9A6540; --ink: #1A1614; --body: #4A403A; --muted: #8A7D74;
+    --line: #E8E3DF; --soft: #F6F2EE; --bg: #faf9f5; --panel: #fff;
+    --g20: #2E7D4F; --g15: #7CB342; --g10: #E0A526; --g5: #E07B39; --g0: #C2453A;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Trebuchet MS", -apple-system, "Segoe UI", sans-serif; }
+  body { padding: 18px clamp(12px, 3vw, 32px) 60px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.05; text-transform: uppercase; margin: 6px 0 4px; letter-spacing: .01em; }
+  h1 span { color: var(--caramel); }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  h3 { font-size: .95rem; margin: 0 0 8px; }
+  .eyebrow { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .lead { color: var(--body); margin: 0 0 14px; max-width: 60rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .8rem; }
+  button, select, input { font: inherit; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: .85rem; white-space: nowrap; }
+  .btn:hover { border-color: var(--caramel); }
+  .btn.primary { background: var(--caramel); border-color: var(--caramel); color: #fff; font-weight: 700; }
+  .btn.primary:hover { background: var(--cocoa); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  select, input[type=text], input[type=password], input[type=month] { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--panel); color: var(--ink); font-size: .88rem; }
+  select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--caramel); outline-offset: 1px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+
+  /* key gate */
+  .gate { min-height: 70vh; display: grid; place-items: center; }
+  .gate .card { width: min(420px, 100%); text-align: center; padding: 28px; }
+  .gate input { width: 100%; margin: 14px 0 10px; text-align: center; font-size: 1rem; padding: 10px; }
+  .gate .err { color: var(--g0); min-height: 1.2em; font-size: .85rem; }
+
+  /* inner tabs */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 16px 0 18px; overflow-x: auto; }
+  .tab { border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--body); border-bottom: 3px solid transparent; font-weight: 600; font-size: .92rem; white-space: nowrap; }
+  .tab[aria-selected=true] { color: var(--ink); border-bottom-color: var(--caramel); }
+  .panel[hidden] { display: none; }
+
+  /* kpis */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .kpi .l { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .kpi .n { font-size: 1.6rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .delta { font-size: .78rem; font-weight: 700; margin-left: 4px; white-space: nowrap; }
+  .up { color: var(--g20); } .down { color: var(--g0); } .flat { color: var(--muted); }
+
+  /* table */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--ink); color: #fff; font-weight: 600; font-size: .74rem; letter-spacing: .03em; position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+  th.nosort { cursor: default; }
+  th small { display: block; font-weight: 400; opacity: .7; }
+  td.name, th.name { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 2; }
+  th.name { background: var(--ink); z-index: 3; }
+  tr:hover td { background: var(--soft); }
+  tr:hover td.name { background: var(--soft); }
+  .pts { display: inline-block; min-width: 2.1em; border-radius: 6px; padding: 2px 6px; color: #fff; font-weight: 700; font-size: .8rem; }
+  .p20 { background: var(--g20); } .p15 { background: var(--g15); } .p10 { background: var(--g10); } .p5 { background: var(--g5); } .p0 { background: var(--g0); }
+  .total { font-weight: 800; font-size: 1rem; }
+  .sub { display: block; font-size: .72rem; color: var(--muted); }
+  .clickable { cursor: pointer; color: var(--ink); text-decoration: underline dotted var(--caramel); text-underline-offset: 3px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--body); margin: 8px 0 0; align-items: center; }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 16px; }
+  .board ol { margin: 0; padding-left: 1.2em; font-size: .86rem; }
+  .board li { padding: 2px 0; display: flex; justify-content: space-between; gap: 8px; }
+  .board li span:last-child { font-variant-numeric: tabular-nums; color: var(--body); }
+  .board ol { list-style: none; padding: 0; counter-reset: n; }
+  .board li::before { counter-increment: n; content: counter(n); color: var(--muted); width: 1.4em; flex: none; }
+  .board li span:first-of-type { flex: 1; }
+
+  /* person view */
+  .person { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .cmp { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 12px; font-size: .88rem; align-items: center; }
+  .cmp .h { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .cmp b { font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* attendance */
+  .att td.cell { padding: 4px; }
+  .mark { width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 800; font-size: .85rem; color: var(--muted); }
+  .mark:hover { border-color: var(--caramel); }
+  .mark.P { background: #E3F1E8; color: var(--g20); border-color: #BFDCC9; }
+  .mark.A { background: #F8E0DD; color: var(--g0); border-color: #EDBDB7; }
+  .mark.L { background: #FBF0D5; color: #A97B0E; border-color: #EEDBA6; }
+  .mark.S { background: #E6EEF9; color: #2F5E9E; border-color: #C3D4EE; }
+  .mark.M { background: #EEE9F6; color: #6A4FA0; border-color: #D5CBE9; }
+  .flag { display: inline-block; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+  .flag.warn { background: #FBF0D5; color: #8a6409; }
+  .flag.bad { background: #F8E0DD; color: var(--g0); }
+  .flag.ok { background: #E3F1E8; color: var(--g20); }
+  .datecol button { margin-top: 4px; font-size: .66rem; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; cursor: pointer; }
+  .saving { font-size: .78rem; color: var(--muted); min-width: 7em; }
+
+  /* leadership */
+  .vp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .vp-grid .card h3 { color: var(--cocoa); }
+  .check { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+  .check li { display: flex; gap: 8px; padding: 4px 0; align-items: flex-start; line-height: 1.35; }
+  .check input { margin-top: 3px; accent-color: var(--caramel); flex: none; }
+  .check li.done span { color: var(--muted); text-decoration: line-through; }
+  .plain { margin: 0; padding-left: 1.1em; font-size: .88rem; line-height: 1.45; }
+  .plain li { margin: 3px 0; }
+  .ten { counter-reset: t; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+  .ten div { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: .86rem; line-height: 1.35; }
+  .ten b { color: var(--cocoa); }
+  .src { font-size: .72rem; color: var(--muted); margin-top: 8px; }
+
+  dialog { border: 1px solid var(--line); border-radius: 16px; padding: 22px; width: min(420px, 92vw); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+  dialog::backdrop { background: rgba(26,22,20,.35); }
+  dialog label { display: block; font-size: .8rem; color: var(--muted); margin: 10px 0 4px; }
+  dialog input { width: 100%; }
+  dialog .row { margin-top: 16px; justify-content: flex-end; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .86rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.on { opacity: 1; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); }
+  @media (max-width: 640px) { th, td { padding: 6px 7px; } .kpi .n { font-size: 1.3rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">BNI 1st Choice · Chapter VP</div>
+  <h1>BNI <span>1st Choice</span></h1>
+
+  <section class="gate" id="gate" hidden>
+    <form class="card" id="gate-form" autocomplete="off">
+      <h2>This tab needs the chapter key</h2>
+      <p class="muted small">Ask the chapter VP for it. You only type it once per browser session.</p>
+      <input type="password" id="gate-key" placeholder="Chapter key" aria-label="Chapter key" required>
+      <div class="err" id="gate-err" role="alert"></div>
+      <button class="btn primary" type="submit">Open</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <p class="lead">The monthly Power of One, the Wednesday attendance checklist and the VP's responsibilities, in one place. Nothing to print.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="p1" aria-selected="true">Power of One</button>
+      <button class="tab" role="tab" data-tab="att" aria-selected="false">Attendance</button>
+      <button class="tab" role="tab" data-tab="lead" aria-selected="false">Leadership · VP</button>
+    </div>
+
+    <!-- ============================== POWER OF ONE -->
+    <section class="panel" id="p1">
+      <div class="row">
+        <label class="small muted" for="f-month">Month</label>
+        <select id="f-month"></select>
+        <label class="small muted" for="f-compare">compared with</label>
+        <select id="f-compare"></select>
+        <label class="small muted" for="f-member">Member</label>
+        <select id="f-member"><option value="">Everyone</option></select>
+        <span class="spacer"></span>
+        <button class="btn" id="btn-upload" type="button" title="Upload next month's Power of One workbook">Add a month</button>
+        <button class="btn primary" id="btn-excel" type="button">Download Excel</button>
+        <input type="file" id="file" accept=".xlsx" hidden>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div id="person"></div>
+      <div class="tbl-wrap"><table id="p1-table"></table></div>
+      <div class="legend">
+        <span>Points:</span>
+        <span><span class="pts p20">20</span> top</span><span><span class="pts p15">15</span></span><span><span class="pts p10">10</span></span><span><span class="pts p5">5</span></span><span><span class="pts p0">0</span> needs help</span>
+        <span class="muted">· Attendance counts lates and subs as half. Medical leave has no effect. Click a column to sort, a name to see that person.</span>
+      </div>
+      <details class="card" style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:700">How the points are scored</summary>
+        <div class="tbl-wrap" style="margin-top:10px"><table>
+          <tr><th class="nosort">Points</th><th class="nosort">Attendance</th><th class="nosort">Referrals / week</th><th class="nosort">Visitors / week</th><th class="nosort">1-2-1s / week</th><th class="nosort">CEU / week</th></tr>
+          <tr><td><span class="pts p20">20</span></td><td>95–100%</td><td>1+</td><td>0.23+</td><td>1+</td><td>1+</td></tr>
+          <tr><td><span class="pts p15">15</span></td><td>85–94%</td><td>0.75–0.99</td><td>0.173–0.22</td><td>0.75–0.99</td><td>0.75–0.99</td></tr>
+          <tr><td><span class="pts p10">10</span></td><td>75–84%</td><td>0.5–0.74</td><td>0.115–0.172</td><td>0.5–0.74</td><td>0.5–0.74</td></tr>
+          <tr><td><span class="pts p5">5</span></td><td>—</td><td>0.25–0.49</td><td>0.057–0.114</td><td>0.25–0.49</td><td>0.25–0.49</td></tr>
+          <tr><td><span class="pts p0">0</span></td><td>under 75%</td><td>under 0.25</td><td>under 0.057</td><td>under 0.25</td><td>under 0.25</td></tr>
+        </table></div>
+      </details>
+      <div class="boards" id="boards"></div>
+    </section>
+
+    <!-- ============================== ATTENDANCE -->
+    <section class="panel" id="att" hidden>
+      <div class="row">
+        <button class="btn" id="att-prev" type="button" aria-label="Previous month">‹</button>
+        <strong id="att-title" style="min-width:9em;text-align:center"></strong>
+        <button class="btn" id="att-next" type="button" aria-label="Next month">›</button>
+        <span class="saving" id="att-saving" aria-live="polite"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="att-add" type="button">Add a member</button>
+        <button class="btn" id="att-excel" type="button">Download Excel</button>
+      </div>
+      <p class="muted small" style="margin:10px 0">Every Wednesday of the month is a column. Click a box to cycle <b>P</b> present → <b>A</b> absent → <b>L</b> late / left early → <b>S</b> substitute → <b>M</b> medical leave → blank. "All P" fills a new week in one click, then fix the few who were out. It saves as you click.</p>
+      <div class="tbl-wrap"><table class="att" id="att-table"></table></div>
+      <p class="muted small" style="margin-top:10px">Six-month rule (VP playbook, Policy #5): up to 3 absences in any six months. A substitute is not an absence. Call after the 2nd and 3rd; the 4th can open the seat. The last column counts absences in the 26 weeks up to the latest Wednesday ticked.</p>
+    </section>
+
+    <!-- ============================== LEADERSHIP -->
+    <section class="panel" id="lead" hidden>
+      <p class="lead">What the Vice President does, from the BNI Vice President Chapter Playbook 2026–2027 and the "Top 10 Takeaways for Every BNI Vice President" sheet. Ticks are kept in this browser and reset each week (each month for the monthly list).</p>
+      <div class="vp-grid" id="vp"></div>
+      <h2 style="margin-top:22px">Top 10 takeaways</h2>
+      <div class="ten" id="ten"></div>
+      <p class="src">Sources: Vice President Chapter Playbook 2026–2027 (BNI Global), BNI VP 2.0 "Top 10 Takeaways". Page numbers refer to the playbook PDF.</p>
+    </section>
+  </div>
+</div>
+<dialog id="ask"><form method="dialog" id="ask-form"><h2 id="ask-title"></h2><div id="ask-fields"></div>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  const API = 'https://backend.onebrain.omadligrouphq.com/api/bni/first-choice/';
+  const KEY_STORE = 'bni-first-choice-key';
+  let KEY = '';
+  try { KEY = sessionStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+  let DATA = null;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Small in-page form instead of a browser prompt. fields: [{k, l, type, req, ph}]
+  function ask(title, fields) {
+    return new Promise(res => {
+      const d = $('#ask');
+      $('#ask-title').textContent = title;
+      $('#ask-fields').innerHTML = fields.map(f => `<label for="ask-${f.k}">${esc(f.l)}</label><input id="ask-${f.k}" type="${f.type || 'text'}" ${f.req ? 'required' : ''} placeholder="${esc(f.ph || '')}">`).join('');
+      d.onclose = () => res(d.returnValue === 'ok' ? Object.fromEntries(fields.map(f => [f.k, $('#ask-' + f.k).value.trim()])) : null);
+      d.returnValue = ''; d.showModal();
+    });
+  }
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+  async function api(path, opts = {}) {
+    const r = await fetch(API + path, { ...opts, headers: { 'X-BNI-Key': KEY, ...(opts.headers || {}) } });
+    if (r.status === 403) { lock('The key no longer works. Type it again.'); throw new Error('locked'); }
+    return r;
+  }
+
+  // ------------------------------------------------------------ gate
+  function lock(msg) {
+    try { sessionStorage.removeItem(KEY_STORE); } catch (e) {}
+    KEY = ''; $('#app').hidden = true; $('#gate').hidden = false; $('#gate-err').textContent = msg || '';
+    $('#gate-key').focus();
+  }
+  $('#gate-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const k = $('#gate-key').value.trim();
+    $('#gate-err').textContent = '';
+    try {
+      const r = await fetch(API + 'unlock/', { method: 'POST', headers: { 'X-BNI-Key': k } });
+      if (r.status === 429) { $('#gate-err').textContent = 'Too many tries. Wait a minute.'; return; }
+      if (!r.ok) { $('#gate-err').textContent = 'That key is not right.'; return; }
+      KEY = k; try { sessionStorage.setItem(KEY_STORE, k); } catch (e) {}
+      $('#gate-key').value = '';
+      load();
+    } catch (err) { $('#gate-err').textContent = 'Could not reach One Brain. Check the connection.'; }
+  });
+
+  async function load() {
+    try {
+      const r = await api('');
+      if (!r.ok) throw new Error();
+      DATA = await r.json();
+    } catch (e) { if (e.message !== 'locked') lock('Could not load the chapter data. Try again.'); return; }
+    $('#gate').hidden = true; $('#app').hidden = false;
+    initFilters(); renderP1(); renderAtt(); renderVP();
+  }
+
+  // ------------------------------------------------------------ tabs
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== b.dataset.tab);
+  }));
+
+  // ------------------------------------------------------------ power of one
+  const fmtMonth = m => new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const months = () => Object.keys(DATA.power_one).sort().reverse();
+  const memberById = id => DATA.members.find(m => String(m.id) === String(id));
+  let sortKey = 'Total Score', sortDir = -1;
+
+  function initFilters() {
+    const ms = months();
+    const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+    const keepM = $('#f-month').value, keepC = $('#f-compare').value, keepP = $('#f-member').value;
+    $('#f-month').innerHTML = ms.length ? ms.map(m => opt(m, fmtMonth(m))).join('') : opt('', 'No months yet');
+    $('#f-compare').innerHTML = opt('', 'nothing') + ms.map(m => opt(m, fmtMonth(m))).join('');
+    if (keepM && ms.includes(keepM)) $('#f-month').value = keepM;
+    const cur = $('#f-month').value;
+    const prev = ms[ms.indexOf(cur) + 1] || '';
+    $('#f-compare').value = keepC && keepC !== cur && ms.includes(keepC) ? keepC : prev;
+    const people = DATA.members.filter(m => m.active || Object.values(DATA.power_one).some(rows => rows[m.id]))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    $('#f-member').innerHTML = opt('', 'Everyone') + people.map(m => opt(m.id, m.name + (m.active ? '' : ' (left)'))).join('');
+    if (keepP) $('#f-member').value = keepP;
+  }
+  ['#f-month', '#f-compare', '#f-member'].forEach(s => $(s).addEventListener('change', e => {
+    if (s === '#f-month') { const ms = months(); $('#f-compare').value = ms[ms.indexOf($('#f-month').value) + 1] || ''; }
+    renderP1();
+  }));
+
+  const COLS = [
+    { k: 'Total Score', l: 'Total', total: true },
+    { k: 'Attendance', l: 'Attendance', p: 'Attendance Points', f: v => Math.round(v * 100) + '%' },
+    { k: 'Ref Per Week', l: 'Referrals', s: 'per week', p: 'Ref Points', f: v => v.toFixed(2) },
+    { k: 'Visitor Per Week', l: 'Visitors', s: 'per week', p: 'Visitor Points', f: v => v.toFixed(2) },
+    { k: '121 Per Week', l: '1-2-1s', s: 'per week', p: '121 Points', f: v => v.toFixed(2) },
+    { k: 'CEU Per Week', l: 'CEU', s: 'per week', p: 'CEU Points', f: v => v.toFixed(2) },
+    { k: 'TYFCB', l: 'TYFCB', s: 'closed business', f: v => '$' + Math.round(v).toLocaleString() },
+    { k: '_ref', l: 'Referrals', s: 'given (RGI+RGO)', f: v => v },
+  ];
+  const val = (row, k) => k === '_ref' ? (row.RGI || 0) + (row.RGO || 0) : (row[k] ?? 0);
+  const ptsClass = p => 'p' + (p >= 20 ? 20 : p >= 15 ? 15 : p >= 10 ? 10 : p >= 5 ? 5 : 0);
+  function delta(cur, prev, money, pct) {
+    if (prev == null || cur == null) return '';
+    const d = cur - prev;
+    if (Math.abs(d) < 1e-9) return '<span class="delta flat">±0</span>';
+    const t = money ? '$' + Math.round(Math.abs(d)).toLocaleString() : pct ? Math.round(Math.abs(d) * 100) + ' pts' : (Math.abs(d) % 1 ? Math.abs(d).toFixed(2) : Math.abs(d));
+    return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${t}</span>`;
+  }
+
+  function renderP1() {
+    const m = $('#f-month').value, c = $('#f-compare').value, who = $('#f-member').value;
+    const rows = DATA.power_one[m] || {}, prev = DATA.power_one[c] || null;
+    if (!m) {
+      $('#p1-table').innerHTML = '<tr><td class="empty">No Power of One months yet. Use "Add a month" to upload one.</td></tr>';
+      $('#kpis').innerHTML = $('#boards').innerHTML = $('#person').innerHTML = ''; return;
+    }
+    // chapter totals
+    const sum = (rs, k) => Object.values(rs || {}).reduce((a, r) => a + val(r, k), 0);
+    const avg = (rs, k) => { const v = Object.values(rs || {}); return v.length ? sum(rs, k) / v.length : null; };
+    const K = [
+      ['Closed business (TYFCB)', sum(rows, 'TYFCB'), prev && sum(prev, 'TYFCB'), v => '$' + Math.round(v).toLocaleString(), true],
+      ['Referrals given', sum(rows, '_ref'), prev && sum(prev, '_ref'), v => v],
+      ['1-2-1s', sum(rows, '1-2-1'), prev && sum(prev, '1-2-1'), v => v],
+      ['Visitors', sum(rows, 'V'), prev && sum(prev, 'V'), v => v],
+      ['CEUs', sum(rows, 'CEU'), prev && sum(prev, 'CEU'), v => v],
+      ['Average score', avg(rows, 'Total Score'), prev && avg(prev, 'Total Score'), v => v == null ? '–' : v.toFixed(1)],
+      ['Average attendance', avg(rows, 'Attendance'), prev && avg(prev, 'Attendance'), v => v == null ? '–' : Math.round(v * 100) + '%', false, true],
+    ];
+    $('#kpis').innerHTML = K.map(([l, v, p, f, money, pct]) => `<div class="kpi"><div class="l">${l}</div><div class="n">${f(v)}${prev ? delta(v, p, money, pct) : ''}</div></div>`).join('');
+
+    // table
+    let list = Object.entries(rows).map(([id, r]) => ({ id, m: memberById(id), r, p: prev ? prev[id] : null })).filter(x => x.m);
+    if (who) list = list.filter(x => x.id === who);
+    list.sort((a, b) => sortDir * (val(a.r, sortKey) - val(b.r, sortKey)) || a.m.name.localeCompare(b.m.name));
+    const head = `<tr><th class="name nosort">Member</th>${COLS.map(col => `<th data-k="${col.k}" title="Sort">${col.l}${col.s ? `<small>${col.s}</small>` : ''}${sortKey === col.k ? (sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr>`;
+    const body = list.map(x => {
+      const cells = COLS.map(col => {
+        const v = val(x.r, col.k), pv = x.p ? val(x.p, col.k) : null;
+        if (col.total) return `<td><span class="total">${v}</span>${x.p ? delta(v, pv) : ''}</td>`;
+        const pts = col.p != null && x.r[col.p] != null ? `<span class="pts ${ptsClass(x.r[col.p])}" title="${x.r[col.p]} points">${x.r[col.p]}</span> ` : '';
+        return `<td>${pts}${col.f(v)}${x.p && col.k !== 'Attendance' ? '' : ''}${x.p ? `<span class="sub">${col.k === 'Attendance' ? 'was ' + Math.round(pv * 100) + '%' : 'was ' + col.f(pv)}</span>` : ''}</td>`;
+      }).join('');
+      return `<tr><td class="name"><span class="clickable" data-who="${x.id}">${esc(x.m.name)}</span>${x.m.active ? '' : ' <span class="muted small">(left)</span>'}</td>${cells}</tr>`;
+    }).join('');
+    $('#p1-table').innerHTML = head + (body || `<tr><td colspan="${COLS.length + 1}" class="empty">No row for this person in ${fmtMonth(m)}.</td></tr>`);
+    $('#p1-table').querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
+      sortDir = sortKey === th.dataset.k ? -sortDir : -1; sortKey = th.dataset.k; renderP1();
+    }));
+    $('#p1-table').querySelectorAll('[data-who]').forEach(a => a.addEventListener('click', () => { $('#f-member').value = a.dataset.who; renderP1(); }));
+
+    renderPerson(who, m, c);
+
+    // leaderboards (the workbook's Sub-Totals tab)
+    const top = (k, f) => Object.entries(rows).map(([id, r]) => [memberById(id), val(r, k)]).filter(x => x[0])
+      .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([mm, v]) => `<li><span>${esc(mm.name)}</span><span>${f(v)}</span></li>`).join('');
+    $('#boards').innerHTML = [
+      ['Closed business (TYFCB)', 'TYFCB', v => '$' + Math.round(v).toLocaleString()],
+      ['Referrals given (RGI + RGO)', '_ref', v => v],
+      ['1-2-1s', '1-2-1', v => v],
+      ['CEUs', 'CEU', v => v],
+    ].map(([t, k, f]) => `<div class="card board"><h3>${t}</h3><ol>${top(k, f)}</ol><div class="small muted" style="margin-top:6px">Chapter total: ${f(sum(rows, k))}</div></div>`).join('');
+  }
+
+  function renderPerson(who, m, c) {
+    if (!who) { $('#person').innerHTML = ''; return; }
+    const mm = memberById(who);
+    const cur = (DATA.power_one[m] || {})[who], prev = c ? (DATA.power_one[c] || {})[who] : null;
+    const lines = [
+      ['Total score', 'Total Score', v => v], ['Attendance', 'Attendance', v => Math.round(v * 100) + '%'],
+      ['Referrals given', '_ref', v => v], ['Referrals / week', 'Ref Per Week', v => v.toFixed(2)],
+      ['Visitors', 'V', v => v], ['1-2-1s', '1-2-1', v => v], ['CEUs', 'CEU', v => v],
+      ['Closed business', 'TYFCB', v => '$' + Math.round(v).toLocaleString()],
+    ];
+    const cmp = cur ? `<div class="cmp"><span class="h"></span><span class="h">${c ? esc(fmtMonth(c).split(' ')[0]) : ''}</span><span class="h">${esc(fmtMonth(m).split(' ')[0])}</span><span class="h"></span>
+      ${lines.map(([l, k, f]) => { const v = val(cur, k), p = prev ? val(prev, k) : null; return `<span>${l}</span><b class="muted">${p == null ? '–' : f(p)}</b><b>${f(v)}</b><span>${delta(v, p, k === 'TYFCB', k === 'Attendance')}</span>`; }).join('')}</div>` : '<p class="muted">No Power of One row this month.</p>';
+    // trend over every month we have
+    const trend = Object.keys(DATA.power_one).sort().map(mo => [mo, (DATA.power_one[mo] || {})[who]]).filter(x => x[1]);
+    const trendHtml = trend.length > 1 ? `<div class="small" style="margin-top:8px">${trend.map(([mo, r]) => `${esc(fmtMonth(mo).split(' ')[0].slice(0, 3))} <b>${r['Total Score']}</b>`).join(' → ')}</div>` : '';
+    // this month's ticks
+    const ticks = Object.entries(mm.attendance || {}).filter(([d]) => d.startsWith(m)).sort();
+    const tickHtml = ticks.length ? ticks.map(([d, s]) => `<span class="mark ${s}" style="display:inline-grid;place-items:center;cursor:default" title="${d}">${s}</span>`).join(' ') : '<span class="muted small">No Wednesdays ticked this month yet.</span>';
+    $('#person').innerHTML = `<div class="person"><div class="card"><div class="row"><h2 style="margin:0">${esc(mm.name)}</h2><span class="spacer"></span><button class="btn" type="button" id="who-clear">Show everyone</button></div>
+      <p class="muted small" style="margin:4px 0 10px">${esc(mm.category || '')}</p>${cmp}${trendHtml}</div>
+      <div class="card"><h3>Wednesdays in ${esc(fmtMonth(m))}</h3>${tickHtml}<p class="muted small" style="margin-top:10px">Absences in the last six months: <b>${absences6(mm)}</b> of 3 allowed.</p></div></div>`;
+    $('#who-clear').addEventListener('click', () => { $('#f-member').value = ''; renderP1(); });
+  }
+
+  $('#btn-excel').addEventListener('click', () => download(`export.xlsx?month=${$('#f-month').value}&compare=${$('#f-compare').value}&member=${$('#f-member').value}`));
+  async function download(path) {
+    try {
+      const r = await api(path);
+      if (!r.ok) { toast('Nothing to download yet.'); return; }
+      const blob = await r.blob();
+      const name = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name ? name[1] : 'BNI_1st_Choice.xlsx';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { if (e.message !== 'locked') toast('Download failed. Try again.'); }
+  }
+
+  $('#btn-upload').addEventListener('click', () => $('#file').click());
+  $('#file').addEventListener('change', async () => {
+    const f = $('#file').files[0]; if (!f) return;
+    const send = async month => {
+      const fd = new FormData(); fd.append('file', f); if (month) fd.append('month', month);
+      const r = await api('power-one/upload/', { method: 'POST', body: fd });
+      return [r, await r.json().catch(() => ({}))];
+    };
+    try {
+      toast('Uploading…');
+      let [r, j] = await send();
+      if (!r.ok && j.need_month) {
+        const a = await ask('Which month is this report for?', [{ k: 'month', l: 'Month', type: 'month', req: true }]);
+        if (!a) return; [r, j] = await send(a.month);
+      }
+      if (!r.ok) { toast(j.error || 'Upload failed.'); return; }
+      toast(`${fmtMonth(j.month)} saved: ${j.members} members.`);
+      await reload(); $('#f-month').value = j.month; $('#f-month').dispatchEvent(new Event('change'));
+    } catch (e) { if (e.message !== 'locked') toast('Upload failed. Try again.'); }
+    finally { $('#file').value = ''; }
+  });
+
+  async function reload() {
+    const r = await api(''); DATA = await r.json(); initFilters(); renderP1(); renderAtt();
+  }
+
+  // ------------------------------------------------------------ attendance
+  const CYCLE = ['', 'P', 'A', 'L', 'S', 'M'];
+  const NAMES = { P: 'Present', A: 'Absent', L: 'Late / left early', S: 'Substitute', M: 'Medical leave' };
+  let attMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function wednesdays(first) {
+    const out = [], d = new Date(first); d.setDate(1 + ((3 - d.getDay() + 7) % 7));
+    while (d.getMonth() === first.getMonth()) { out.push(iso(d)); d.setDate(d.getDate() + 7); }
+    return out;
+  }
+  function latestTicked() {
+    let best = ''; DATA.members.forEach(m => Object.keys(m.attendance || {}).forEach(d => { if (d > best) best = d; }));
+    return best;
+  }
+  function absences6(m) {
+    const end = latestTicked(); if (!end) return 0;
+    const start = new Date(end + 'T12:00'); start.setDate(start.getDate() - 7 * 26);
+    const s = iso(start);
+    return Object.entries(m.attendance || {}).filter(([d, v]) => v === 'A' && d > s && d <= end).length;
+  }
+  function flag(n) {
+    if (n >= 4) return `<span class="flag bad">${n} · seat at risk</span>`;
+    if (n === 3) return `<span class="flag bad">3 · last one</span>`;
+    if (n === 2) return `<span class="flag warn">2 · call them</span>`;
+    return `<span class="flag ok">${n}</span>`;
+  }
+  function renderAtt() {
+    const days = wednesdays(attMonth);
+    $('#att-title').textContent = attMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const people = DATA.members.filter(m => m.active || days.some(d => (m.attendance || {})[d])).sort((a, b) => a.name.localeCompare(b.name));
+    const today = iso(new Date());
+    const head = `<tr><th class="name nosort">Member</th>${days.map(d => {
+      const dt = new Date(d + 'T12:00');
+      return `<th class="nosort datecol">${dt.toLocaleDateString('en-US', { weekday: 'short' })} ${dt.getDate()}${d === today ? ' · today' : ''}<br><button type="button" data-all="${d}" title="Mark everyone not yet ticked as present">All P</button></th>`;
+    }).join('')}<th class="nosort">This month<small>ticks so far</small></th><th class="nosort">Absences<small>last 6 months</small></th></tr>`;
+    const body = people.map(m => {
+      const a = m.attendance || {};
+      const cells = days.map(d => `<td class="cell"><button type="button" class="mark ${a[d] || ''}" data-m="${m.id}" data-d="${d}" aria-label="${esc(m.name)} ${d}: ${NAMES[a[d]] || 'not ticked'}" title="${NAMES[a[d]] || 'Not ticked'}">${a[d] || '·'}</button></td>`).join('');
+      const vals = days.map(d => a[d]).filter(Boolean);
+      const count = ['P', 'A', 'L', 'S', 'M'].map(k => [k, vals.filter(v => v === k).length]).filter(x => x[1]).map(([k, n]) => `${n} ${k}`).join(' · ');
+      return `<tr><td class="name">${esc(m.name)}${m.active ? '' : ' <span class="muted small">(left)</span>'}</td>${cells}<td class="small">${vals.length ? count : '<span class="muted">–</span>'}</td><td>${flag(absences6(m))}</td></tr>`;
+    }).join('');
+    $('#att-table').innerHTML = head + body;
+    $('#att-table').querySelectorAll('.mark').forEach(b => b.addEventListener('click', () => {
+      const m = memberById(b.dataset.m), cur = (m.attendance || {})[b.dataset.d] || '';
+      save([{ member: m.id, date: b.dataset.d, status: CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length] }]);
+    }));
+    $('#att-table').querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', () => {
+      const d = b.dataset.all;
+      const marks = people.filter(m => m.active && !(m.attendance || {})[d]).map(m => ({ member: m.id, date: d, status: 'P' }));
+      if (marks.length) save(marks); else toast('Everyone already has a tick for that Wednesday.');
+    }));
+  }
+  let pending = 0;
+  async function save(marks) {
+    // optimistic: show it right away, roll back on failure
+    const before = marks.map(k => [k, (memberById(k.member).attendance || {})[k.date]]);
+    marks.forEach(k => { const m = memberById(k.member); m.attendance = m.attendance || {}; if (k.status) m.attendance[k.date] = k.status; else delete m.attendance[k.date]; });
+    renderAtt(); pending++; $('#att-saving').textContent = 'Saving…';
+    try {
+      const r = await api('attendance/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ marks }) });
+      if (!r.ok) throw new Error('save');
+      if (--pending === 0) $('#att-saving').textContent = 'Saved';
+    } catch (e) {
+      pending--; before.forEach(([k, v]) => { const m = memberById(k.member); if (v) m.attendance[k.date] = v; else delete m.attendance[k.date]; });
+      renderAtt(); $('#att-saving').textContent = ''; if (e.message !== 'locked') toast('Not saved. Check the connection and click again.');
+    }
+  }
+  $('#att-prev').addEventListener('click', () => { attMonth = new Date(attMonth.getFullYear(), attMonth.getMonth() - 1, 1); renderAtt(); });
+  $('#att-next').addEventListener('click', () => { attMonth = new Date(attMonth.getFullYear(), attMonth.getMonth() + 1, 1); renderAtt(); });
+  $('#att-excel').addEventListener('click', () => {
+    const mo = iso(attMonth).slice(0, 7);
+    download(`export.xlsx?month=${DATA.power_one[mo] ? mo : (months()[0] || mo)}`);
+  });
+  $('#att-add').addEventListener('click', async () => {
+    const a = await ask('Add a chapter member', [{ k: 'first', l: 'First name', req: true }, { k: 'last', l: 'Last name' }, { k: 'category', l: 'Category (optional)', ph: 'Construction | Electrician' }]);
+    if (!a || !a.first) return;
+    const name = (a.first + ' ' + a.last).trim();
+    try {
+      const r = await api('members/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) });
+      if (!r.ok) { toast('Could not add them.'); return; }
+      toast(name + ' added.'); reload();
+    } catch (e) { if (e.message !== 'locked') toast('Could not add them.'); }
+  });
+
+  // ------------------------------------------------------------ leadership
+  const VP = [
+    { t: 'Every week · before the meeting', w: 'week', items: [
+      'Call newly approved applicants to welcome them',
+      'Arrive 15 minutes early; check signs, Visitor Host table and Member Resource table',
+      'Print a blank PALMS report from BNI Connect (or use the Attendance tab here)',
+      'Assign the Purpose and Overview to a member',
+      'Approve the Membership Committee Report; assign who gives it',
+      'Assign a committee member to give the Referral Reality Check',
+      'Confirm every Membership Committee specialist can cover this week',
+      'Member Success Kits ready for any new member induction',
+    ] },
+    { t: 'Every week · during the meeting', w: 'week', items: [
+      'Run the agenda if the President is absent',
+      'Give the VP Report (agenda item 10): chapter goals, recognition, average monthly referrals and visitors, referrals last month and to date, TYFCB last month and to date',
+      'Record attendance: P present, A absent, L late / left early, M medical leave, S substitute',
+    ] },
+    { t: 'Every week · after the meeting', w: 'week', items: [
+      'Weekly Chapter Success Call with the Director, President and Secretary/Treasurer',
+      '10–15 minute Membership Committee check-in: new applications, who processes them, urgent issues',
+      'Submit PALMS in BNI Connect within 48 hours (the automatic absence emails depend on it)',
+      'Review the Absence Report and coach anyone late or absent (do not wait for the monthly meeting)',
+      'Community Building: call after a 2nd, 3rd and before a 4th absence in six months',
+      'Quality Assurance: new applications reviewed, due diligence assigned, vote date set',
+    ] },
+    { t: 'Every month', w: 'month', items: [
+      'Attend the Chapter Success Meeting and run its second half',
+      'Review members renewing in the next six months (starts the Seven-Month Check-In)',
+      'Send the Chapter Success Meeting report to the Director or Regional Office',
+      'Check the Secretary/Treasurer made roster changes on time',
+      'Attend the Regional Office monthly support and training',
+      'Upload this month\'s Power of One here and pick the three members who most need coaching',
+    ] },
+  ];
+  const RULES = [
+    ['Attendance (Policy #5)', ['Up to 3 absences in any six months. A substitute is not an absence.', 'The 4th can mean the seat is opened; that needs the Executive Director\'s written approval.', 'Call after the 2nd and 3rd: "We missed you today! Is everything okay? What can we do to help?"', 'Late or leaving early = L. Coach it; repeated lateness can lead to probation (letter #08).', 'Medical / leave of absence (Policy #9): up to 8 weeks with committee approval, fees prepaid. Mark M every week, even if a sub comes.', 'Substitutes: customers, friends, family, staff or members of other chapters, not your own chapter. For planned absences.']],
+    ['Renewals and check-ins', ['Seven-Month Check-In: a committee member meets the member, sends their Power of One traffic lights first, asks how they feel, their giving/receiving goals, and "what % likely are you to renew?"', 'Approve renewals in BNI Connect: Operations → Manage Memberships → View Pending Applications.', 'Days 1–15 after renewal date: late ($75). Days 16–31: expired. Day 32: dropped, must reapply.', 'Every renewal needs Membership Committee approval.']],
+    ['Membership Committee', ['Odd number of members, VP included; VP leads and votes.', 'Quality Assurance: vets applicants (interview within 24 hours, references).', 'Member Engagement: Seven-Month Check-Ins, renewals, Power of One traffic lights.', 'Community Building: top-10 wanted categories, attendance calls, stats in BNI Connect.', 'Member Relations: complaints. Get it in writing, contact the Director first, two members interview each side, majority vote.']],
+  ];
+  const TEN = [
+    ['Education changes behavior', 'Use the weekly VP report to teach one practical idea members can use right away.'],
+    ['Inspect what you expect', 'Review Chapter Success Program reports every week; use the data to recognize top performers and help those falling behind.'],
+    ['Coach members early', 'Meet struggling members before they disengage or decide not to renew. Make a simple action plan.'],
+    ['Work as one leadership team', 'Meet regularly with the President, Secretary/Treasurer and Membership Committee.'],
+    ['Focus on retention', 'Members stay when they build relationships, get referrals and feel valued.'],
+    ['Conduct six-month reviews', 'Meet every member around six months to review goals, celebrate wins and raise their ROI.'],
+    ['Build a strong Membership Committee', 'Recruit people who understand BNI standards; it protects culture and retention.'],
+    ['Don\'t wait until renewal', 'Coach all year. Start with a 90-day check-in so members always know where they stand.'],
+    ['Lead by example', 'Be first to invite visitors, book 1-2-1s and attend training.'],
+    ['Develop future leaders', 'Spot leadership potential and give people chances to serve.'],
+  ];
+  function periodKey(w) {
+    const d = new Date();
+    if (w === 'month') return d.toISOString().slice(0, 7);
+    const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return 'wk' + iso(mon);
+  }
+  function renderVP() {
+    const store = (() => { try { return JSON.parse(localStorage.getItem('bni-vp-ticks') || '{}'); } catch (e) { return {}; } })();
+    $('#vp').innerHTML = VP.map((sec, si) => {
+      const pk = periodKey(sec.w);
+      return `<div class="card"><h3>${sec.t}</h3><ul class="check">${sec.items.map((it, ii) => {
+        const id = `${si}-${ii}-${pk}`, on = !!store[id];
+        return `<li class="${on ? 'done' : ''}"><input type="checkbox" id="vp${si}_${ii}" data-id="${id}" ${on ? 'checked' : ''}><label for="vp${si}_${ii}"><span>${esc(it)}</span></label></li>`;
+      }).join('')}</ul></div>`;
+    }).join('') + RULES.map(([t, items]) => `<div class="card"><h3>${t}</h3><ul class="plain">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+    $('#vp').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
+      const s = (() => { try { return JSON.parse(localStorage.getItem('bni-vp-ticks') || '{}'); } catch (e) { return {}; } })();
+      if (cb.checked) s[cb.dataset.id] = 1; else delete s[cb.dataset.id];
+      try { localStorage.setItem('bni-vp-ticks', JSON.stringify(s)); } catch (e) {}
+      cb.closest('li').classList.toggle('done', cb.checked);
+    }));
+    $('#ten').innerHTML = TEN.map(([t, d], i) => `<div><b>${i + 1}. ${esc(t)}</b><br>${esc(d)}</div>`).join('');
+  }
+
+  if (KEY) load(); else lock();
+})();
+</script>
+</body>
+</html>
